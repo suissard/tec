@@ -43,7 +43,7 @@ Chaque page possède un bloc `meta` : `title` (titre de l'onglet, suivi de
 - **Singulier / pluriel** : `{ "one": "{count} résultat", "other": "{count} résultats" }`.
 - Le HTML n'est **pas** interprété (il s'affiche tel quel).
 - **Boutons et liens de menu** : `{ "label": "…", "route": "Events" }`. Valeurs
-  de `route` possibles : `Home`, `About`, `Services`, `Events`, `News`, `Associations`,
+  de `route` possibles : `Home`, `About`, `Services`, `Events`, `Associations`,
   `Contact`, `Legal`, `Volunteer`, `Adhesion`. Ancre facultative :
   `"hash": "rgpd"`.
 - Les listes (FAQ, jalons, membres du bureau, partenaires, sections des mentions

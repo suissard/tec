@@ -22,7 +22,7 @@ const legalLinks = footer.legalLinks.map(toLink);
 
 <template>
   <footer class="bg-[#232323] text-white text-sm">
-    <div class="max-w-6xl mx-auto px-4 py-10 grid gap-8 md:grid-cols-[1.2fr_auto_1.2fr_auto] md:divide-x md:divide-white/70">
+    <div class="max-w-6xl mx-auto px-4 py-10 grid gap-8 md:grid-cols-[1fr_auto_1.2fr_auto] md:divide-x md:divide-white/70">
       <!-- Identité -->
       <div class="flex items-center gap-5 md:pr-8">
         <RouterLink to="/" :aria-label="ui.common.homeLink" class="shrink-0 transition-transform hover:scale-105">
@@ -46,7 +46,7 @@ const legalLinks = footer.legalLinks.map(toLink);
       <!-- Réseaux -->
       <div class="md:px-8">
         <h2 class="footer-title">{{ footer.socialsTitle }}</h2>
-        <ul class="flex flex-wrap gap-3">
+        <ul class="flex flex-wrap gap-2">
           <li v-for="social in socialLinks" :key="social.url">
             <a :href="social.url" target="_blank" rel="noopener noreferrer" :aria-label="social.label" class="social">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path :d="SOCIAL_NETWORKS[social.icon].path" /></svg>

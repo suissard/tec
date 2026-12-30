@@ -21,7 +21,6 @@ export enum routeNames {
   Home = 'home',
   Associations = 'associations',
   Events = 'events',
-  News = 'news',
   About = 'about',
   Services = 'services',
   Contact = 'contact',
@@ -61,12 +60,6 @@ const routes: RouteRecordRaw[] = [
     name: routeNames.Events,
     component: () => import('@/pages/EventsView.vue'),
     meta: { ...pages.events.meta },
-  },
-  {
-    path: '/actualites',
-    name: routeNames.News,
-    component: () => import('@/pages/NewsView.vue'),
-    meta: { ...pages.news.meta },
   },
   {
     path: '/qui-sommes-nous',

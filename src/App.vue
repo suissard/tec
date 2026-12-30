@@ -12,7 +12,7 @@ import { publicUrl } from '@/utils/paths';
 const { init } = useCookieConsent();
 
 /** Routes principales dont le document est préchargé après le premier rendu. */
-const PREFETCH_ROUTES = ['/', '/associations', '/evenements', '/actualites'];
+const PREFETCH_ROUTES = ['/', '/associations', '/evenements'];
 
 /**
  * Préchauffe la navigation en demandant au navigateur de prefetcher

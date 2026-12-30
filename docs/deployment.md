@@ -39,8 +39,8 @@ Options notables de [`vite.config.ts`](../vite.config.ts) :
 npm run preview     # http://localhost:4173
 ```
 
-Vérifier en priorité : navigation multi-routes (refresh direct sur `/actualites`),
-chargement des JSON (`/data/news.json`), modales, formulaires, mobile.
+Vérifier en priorité : navigation multi-routes (refresh direct sur `/evenements`),
+chargement des JSON (`/data/evenements.json`), modales, formulaires, mobile.
 
 > ⚠️ `vite preview` n'a **pas** de rewrite SPA : testez avec
 > `VITE_HASH_ROUTER=true` si l'hébergeur cible n'en a pas non plus.

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /**
+ * NON PUBLIÉE : page retirée du site (plus de route ni de lien), gardée pour un retour éventuel.
  * Page Actualités — mise en éditoriale : article à la une + grille 2 colonnes
  * (pagination 9 par page) et barre latérale (catégories, auteurs, archives
  * par mois, newsletter). Fiche d'article ouverte en modale + JSON-LD NewsArticle.

@@ -20,7 +20,6 @@ export const ROUTE_KEYS = [
   'Home',
   'Associations',
   'Events',
-  'News',
   'About',
   'Services',
   'Contact',

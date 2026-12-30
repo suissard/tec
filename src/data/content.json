@@ -47,11 +47,10 @@
       "quickLinksTitle": "Liens rapides",
       "quickLinks": [
         { "label": "Accueil", "route": "Home" },
-        { "label": "Le projet", "route": "About" },
+        { "label": "Notre projet", "route": "About" },
         { "label": "Nos services", "route": "Services" },
-        { "label": "Événements", "route": "Events" },
-        { "label": "Associations", "route": "Associations" },
-        { "label": "Actualités", "route": "News" },
+        { "label": "Événements toulousains", "route": "Events" },
+        { "label": "Associations locales", "route": "Associations" },
         { "label": "Adhérer", "route": "Adhesion" },
         { "label": "Devenir bénévole", "route": "Volunteer" },
         { "label": "Contact", "route": "Contact" }
@@ -783,7 +782,7 @@
           "blocks": [
             {
               "title": "Services proposés",
-              "text": "Le site TEC présente le réseau, ses associations membres, ses événements et ses actualités, et permet de contacter le bureau et de déposer une candidature bénévole. L’adhésion en ligne se fait sur la plateforme Yapla. L’accès au site est gratuit, hors coûts de connexion."
+              "text": "Le site TEC présente le réseau, ses associations membres et ses événements, et permet de contacter le bureau et de déposer une candidature bénévole. L’adhésion en ligne se fait sur la plateforme Yapla. L’accès au site est gratuit, hors coûts de connexion."
             },
             {
               "title": "Responsabilités",

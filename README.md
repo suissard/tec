@@ -20,10 +20,9 @@ accessible (WCAG AA) et pensée pour être hébergée en **statique** (aucun bac
 
 | Route | Page | Contenu |
 |---|---|---|
-| `/` | **Accueil** | Hero, compteurs animés, dernières actualités, prochains événements, annuaire |
+| `/` | **Accueil** | Hero, compteurs animés, prochains événements, annuaire |
 | `/associations` | **Associations** | Annuaire filtrable (catégories + recherche), fiche détaillée en modale |
 | `/evenements` | **Événements** | Agenda trié, filtres par catégorie, statuts (`open` / `full` / `past`), modale |
-| `/actualites` | **Actualités** | Liste paginée, article mis en avant, JSON-LD `NewsArticle`, modale |
 | `/qui-sommes-nous` | **Qui sommes-nous ?** | Mission, valeurs, gouvernance |
 | `/services` | **Nos services** | Prestations : animation, tournoi, sensibilisation |
 | `/contact` | **Contact** | Formulaire validé + toasts de confirmation |
