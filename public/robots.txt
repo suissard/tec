@@ -1,7 +1,7 @@
 # Toulouse Esport Connect — robots.txt
 # Repli servi en dev ; régénéré dans dist/ à chaque build par vite-plugin-sitemap
-# (hostname piloté par VITE_SITE_URL, défaut https://tec-asso.fr).
+# (hostname piloté par VITE_SITE_URL, défaut https://toulouse-esport-connect.fr).
 User-agent: *
 Allow: /
 
-Sitemap: https://tec-asso.fr/sitemap.xml
+Sitemap: https://toulouse-esport-connect.fr/sitemap.xml

@@ -2,6 +2,7 @@ import { reactive } from 'vue';
 import { defineStore } from 'pinia';
 
 import { STORAGE_KEYS } from '@/utils/constants';
+import { sendContactMessage, sendVolunteerApplication } from '@/services/contact';
 import { format, forms } from '@/utils/content';
 import {
   adhesionAssoSchema,
@@ -33,7 +34,6 @@ const EMPTY_VOLUNTEER: VolunteerFormData = {
   availability: [],
   motivations: '',
   skills: [],
-  languages: '',
   hasDrivingLicence: false,
   hasVehicle: false,
   pastExperience: '',
@@ -130,8 +130,8 @@ function persistToStorage<T>(key: string, payload: T): void {
 
 /**
  * Store des formulaires (contact, bénévolat, adhésion).
- * Chaque soumission validée est persistée dans localStorage
- * (`tec_contacts`, `tec_volunteers`, `tec_adhesions`), puis le formulaire est réinitialisé.
+ * Contact et bénévolat sont envoyés au bureau (`services/contact`) ; l'adhésion, gérée
+ * par Yapla, reste seulement persistée dans localStorage (`tec_adhesions`), puis le formulaire est réinitialisé.
  * La validation métier repose sur les schemas Zod de `utils/validation`.
  */
 export const useFormStore = defineStore('forms', () => {
@@ -148,7 +148,7 @@ export const useFormStore = defineStore('forms', () => {
 
   /* -------------------------------------------------------------- actions */
   /**
-   * Soumet le formulaire de contact (validation + persistance).
+   * Soumet le formulaire de contact (validation + envoi au programme Google).
    * @param data Payload fourni par le composant (synchronisé dans le store avant validation).
    * @returns `true` si la soumission a réussi, `false` sinon (`contactState.error` renseigné)
    */
@@ -173,12 +173,12 @@ export const useFormStore = defineStore('forms', () => {
     }
 
     try {
-      persistToStorage(STORAGE_KEYS.contacts, { ...contact });
+      await sendContactMessage({ ...contact });
       resetContact();
       contactState.success = true;
       return true;
-    } catch (error) {
-      contactState.error = error instanceof Error ? error.message : forms.messages.sendFailed;
+    } catch {
+      contactState.error = forms.contact.sendFailed;
       return false;
     } finally {
       contactState.submitting = false;
@@ -186,11 +186,12 @@ export const useFormStore = defineStore('forms', () => {
   }
 
   /**
-   * Soumet la candidature bénévole (validation Zod + persistance).
+   * Soumet la candidature bénévole (validation Zod + envoi au programme Google).
    * @param data Payload du formulaire multi-étapes (optionnel : état du store sinon).
+   * @param trap Champ piège invisible (rempli uniquement par les robots)
    * @returns `true` si la soumission a réussi, `false` sinon (`volunteerState.error` renseigné)
    */
-  async function submitVolunteer(data?: VolunteerFormData): Promise<boolean> {
+  async function submitVolunteer(data?: VolunteerFormData, trap = ''): Promise<boolean> {
     if (data) {
       Object.assign(volunteer, data);
     }
@@ -207,17 +208,15 @@ export const useFormStore = defineStore('forms', () => {
     }
 
     try {
-      persistToStorage(STORAGE_KEYS.volunteers, {
-        ...volunteer,
-        interests: [...volunteer.interests],
-        availability: [...volunteer.availability],
-        skills: [...volunteer.skills],
-      });
+      const availability = VOLUNTEER_AVAILABILITIES.filter(({ id }) =>
+        volunteer.availability.includes(id)
+      ).map(({ label }) => label);
+      await sendVolunteerApplication({ ...volunteer }, availability, trap);
       resetVolunteer();
       volunteerState.success = true;
       return true;
-    } catch (error) {
-      volunteerState.error = error instanceof Error ? error.message : forms.messages.sendFailed;
+    } catch {
+      volunteerState.error = forms.volunteer.sendFailed;
       return false;
     } finally {
       volunteerState.submitting = false;

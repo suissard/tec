@@ -4,54 +4,138 @@
     "name": "OSV Esport",
     "category": "esport",
     "description": "Premier club esport toulousain créé en 2015. Trois axes : performance esport, encadrement des jeunes et accompagnement des entreprises.",
-    "email": "contact@osv-esport.fr",
+    "email": "contact@esport.oserv.fr",
     "logo": "/media/oserv-transparent.png",
     "imgClass": "drop-shadow-[0_0_2px_rgba(255,255,255,0.45)]",
-    "games": "League of Legends, Rocket League, Valorant"
+    "games": "League of Legends, Rocket League, Valorant, Overwatch, FC27",
+    "website": "https://esport.oserv.fr",
+    "websiteLabel": "esport.oserv.fr",
+    "discord": "https://discord.gg/osvwin",
+    "socials": [
+      { "network": "instagram", "url": "https://www.instagram.com/oserv_esport/" },
+      { "network": "x", "url": "https://x.com/OservEsport" },
+      { "network": "linkedin", "url": "https://www.linkedin.com/company/oserv-esport/" },
+      { "network": "twitch", "url": "https://www.twitch.tv/oservtv" },
+      { "network": "youtube", "url": "https://www.youtube.com/@OservEsport" },
+      { "network": "facebook", "url": "https://www.facebook.com/OservEsport/" }
+    ]
   },
   {
     "id": "voxel",
     "name": "Voxel",
-    "category": "retro",
+    "category": "événementiel",
     "description": "Association toulousaine dédiée aux événements ludiques, à l'organisation de LAN parties et aux rendez-vous récréatifs autour de l'esport.",
-    "email": "contact@voxel-esport.fr",
     "logo": "/media/voxel-transparent.webp",
-    "games": "LAN Party, Multi-jeux, Rétrogaming"
+    "games": "LAN Party, Multi-jeux, Rétrogaming",
+    "website": "https://voxel-prod.fr",
+    "websiteLabel": "voxel-prod.fr",
+    "socials": [
+      { "network": "instagram", "url": "https://www.instagram.com/voxel.prod/" },
+      { "network": "x", "url": "https://x.com/voxel_prod" },
+      { "network": "linkedin", "url": "https://www.linkedin.com/company/voxelprod/" }
+    ]
   },
   {
     "id": "dragons-esport",
     "name": "Dragons Esport",
     "category": "esport",
     "description": "Club comptant plusieurs équipes Overwatch de niveaux différents. Organisateur d'événements en ligne et physiques (« LAN Dragon »).",
-    "email": "contact@dragonesport.fr",
     "logo": "/media/dragon-transparent.webp",
-    "games": "Valorant, CS2, Overwatch"
+    "games": "Valorant, CS2, Overwatch",
+    "website": "https://www.dragonsesport.fr",
+    "websiteLabel": "dragonsesport.fr",
+    "discord": "https://discord.gg/DragonsEsport",
+    "socials": [
+      { "network": "x", "url": "https://x.com/Dragons__Esport" },
+      { "network": "linkedin", "url": "https://www.linkedin.com/company/dragonsesport/" },
+      { "network": "twitch", "url": "https://www.twitch.tv/EsportLiveCentral" },
+      { "network": "youtube", "url": "https://www.youtube.com/channel/UC-bcFZ42DF8ihTNPt1UtInw" }
+    ]
   },
   {
-    "id": "flucky-boys",
-    "name": "Flucky Boys",
-    "category": "etudiant",
-    "description": "Collectif et association toulousaine réunissant joueurs passionnés, créateurs de contenus et équipes de compétition.",
-    "email": "contact@fluckyboys.fr",
-    "logo": "/media/fluky-boys-transparent.webp",
-    "games": "Rocket League, Overwatch 2, TFT"
+    "id": "goud-guys",
+    "name": "Goud Guys",
+    "category": "esport",
+    "description": "Association esport créée en 2022. Accompagnement de joueurs, équipes de haut niveau sur Overwatch et organisation des Goud LAN.",
+    "email": "contact@goudguys.com",
+    "logo": "/media/goud-guys.webp",
+    "games": "Overwatch",
+    "socials": [
+      { "network": "instagram", "url": "https://www.instagram.com/goud_guys" },
+      { "network": "x", "url": "https://x.com/Goud_Guys" },
+      { "network": "linkedin", "url": "https://www.linkedin.com/company/goud-guys" },
+      { "network": "tiktok", "url": "https://www.tiktok.com/@goud_guys" },
+      { "network": "twitch", "url": "https://www.twitch.tv/goudguys" },
+      { "network": "youtube", "url": "https://www.youtube.com/@goudguys" }
+    ]
+  },
+  {
+    "id": "save-esport",
+    "name": "Save Esport",
+    "category": "événementiel",
+    "description": "Association de l'ouest toulousain, qui tire son nom de la rivière Save. Événements esport amateurs pour créer du lien entre les jeunes, location et mise à disposition de matériel.",
+    "logo": "/media/save-esport.webp"
+  },
+  {
+    "id": "hope-guardians",
+    "name": "Hope Guardians",
+    "category": "esport",
+    "description": "Association créée en 2019 à Sainte-Foy-d'Aigrefeuille, près de Toulouse. Elle monte et encadre des équipes, et fait progresser ses joueurs quel que soit leur niveau.",
+    "logo": "/media/hope-guardians.webp",
+    "games": "Overwatch, Rocket League, League of Legends"
   },
   {
     "id": "lightning-project",
     "name": "Lightning Project",
     "category": "esport",
     "description": "Structure associative axée sur l'accompagnement de joueurs, l'organisation de tournois et l'animation esport locale.",
-    "email": "contact@lightningproject.fr",
+    "email": "project.lightningesp@gmail.com",
     "logo": "/media/lightning-transparent.webp",
-    "games": "Trackmania, Smash Bros, FC24"
+    "games": "Overwatch",
+    "website": "https://lightningproject.carrd.co",
+    "websiteLabel": "lightningproject.carrd.co",
+    "discord": "https://discord.gg/JfJMkWxRPQ",
+    "socials": [
+      { "network": "instagram", "url": "https://www.instagram.com/lightning.prjct/" },
+      { "network": "linkedin", "url": "https://www.linkedin.com/company/lightning-project/" }
+    ]
   },
   {
     "id": "toulouse-versus-fighters",
     "name": "Toulouse Versus Fighters",
-    "category": "versus",
+    "category": "jeux de combat",
     "description": "Association de référence dédiée à la communauté des jeux de combat à Toulouse. Sessions hebdomadaires, ranking et tournois.",
-    "email": "contact@toulousefighting.fr",
-    "logo": "/media/tvsf-white-transparent.webp",
-    "games": "Street Fighter 6, Tekken 8, Guilty Gear, Smash"
+    "email": "toulouse.vs.fighters@gmail.com",
+    "logo": "/media/tvsf-noir.webp",
+    "imgClass": "bg-white/90!",
+    "games": "Street Fighter 6, Tekken 8, Guilty Gear",
+    "website": "https://www.toulousevsfighters.fr",
+    "websiteLabel": "toulousevsfighters.fr",
+    "discord": "https://discord.gg/97v63Sd",
+    "socials": [
+      { "network": "instagram", "url": "https://www.instagram.com/toulouse_vs_fighters/" },
+      { "network": "x", "url": "https://x.com/TvsFighters" },
+      { "network": "twitch", "url": "https://www.twitch.tv/toulousevsfighters" },
+      { "network": "youtube", "url": "https://www.youtube.com/@toulousevsfighters" },
+      { "network": "facebook", "url": "https://www.facebook.com/ToulouseVsFighters" }
+    ]
+  },
+  {
+    "id": "toulouse-last-stock",
+    "name": "Toulouse Last Stock",
+    "category": "esport",
+    "description": "Association toulousaine consacrée à Super Smash Bros. Elle organise des tournois ouverts à tous et accompagne des joueurs locaux.",
+    "email": "tls.laststock@laposte.net",
+    "logo": "/media/toulouse-last-stock.webp",
+    "imgClass": "bg-white/90!",
+    "games": "Smash Bros",
+    "socials": [
+      { "network": "instagram", "url": "https://www.instagram.com/tls_laststock/" },
+      { "network": "x", "url": "https://x.com/TLS_LastStock" },
+      { "network": "twitch", "url": "https://www.twitch.tv/toulouselaststock" },
+      { "network": "youtube", "url": "https://www.youtube.com/channel/UCVmUcG09QKbyZpoqQwj2aoQ" },
+      { "network": "facebook", "url": "https://www.facebook.com/ToulouseLastStock" }
+    ],
+    "discord": "https://discord.gg/jQDfnKx"
   }
 ]

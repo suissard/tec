@@ -25,6 +25,7 @@ accessible (WCAG AA) et pensée pour être hébergée en **statique** (aucun bac
 | `/evenements` | **Événements** | Agenda trié, filtres par catégorie, statuts (`open` / `full` / `past`), modale |
 | `/actualites` | **Actualités** | Liste paginée, article mis en avant, JSON-LD `NewsArticle`, modale |
 | `/qui-sommes-nous` | **Qui sommes-nous ?** | Mission, valeurs, gouvernance |
+| `/services` | **Nos services** | Prestations : animation, tournoi, sensibilisation |
 | `/contact` | **Contact** | Formulaire validé + toasts de confirmation |
 | `/benevolat` | **Devenir bénévole** | Formulaire multi-étapes (4 étapes) avec brouillon persistant |
 | `/adhesion` | **Adhésion** | Adhésion individuelle ou structure (SIRET, jeux, cotisation) |
@@ -241,7 +242,7 @@ par un schéma Zod (le build échoue si le fichier est invalide). Guide d'éditi
 - **Soumission** via `useFormStore` : `submitContact()`, `submitVolunteer()`,
   `submitAdhesion(data, kind)` — état `submitting / success / error` exposé aux vues.
 - **Persistance** : chaque envoi validé est écrit dans `localStorage`
-  (`tec_contacts`, `tec_volunteers`, `tec_adhesions`) avec horodatage ; le brouillon
+  (`tec_adhesions` ; contact et bénévolat partent vers un Google Sheet et par mail) avec horodatage ; le brouillon
   du formulaire bénévole est sauvegardé sous `tec_volunteer_draft`.
 - **UI** : composants `Base*` avec `aria-invalid`, `aria-describedby`, `role="alert"`
   sur les erreurs et `aria-live` sur les confirmations.
@@ -320,7 +321,7 @@ Le script définit les 3 variables **et** bascule la source Pages sur
 « GitHub Actions ». Pour un domaine dédié :
 
 ```bash
-SITE_URL=https://tec-asso.fr BASE_PATH=/ HASH_ROUTER=false \
+SITE_URL=https://toulouse-esport-connect.fr BASE_PATH=/ HASH_ROUTER=false \
   ./scripts/setup-github-pages.sh
 ```
 
@@ -383,7 +384,7 @@ principal (`eslint.legacy.config.mjs`).
 ## 🌐 Liens & Contact
 
 - **Email** : [contact@toulouse-esport-connect.fr](mailto:contact@toulouse-esport-connect.fr)
-- **Discord** : [Rejoindre le serveur communautaire](https://discord.gg/VH98qQWEhh)
+- **Discord** : [Rejoindre le serveur communautaire](https://discord.gg/5wxgX2YKhV)
 - **Instagram** : [@toulouseec__](https://www.instagram.com/toulouseec__/)
 - **Siège** : Toulouse, Haute-Garonne (31), France
 

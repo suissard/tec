@@ -82,7 +82,7 @@ watch(
       </RouterLink>
 
       <!-- Navigation desktop -->
-      <ul class="hidden lg:flex items-center gap-8 mr-auto ml-12">
+      <ul class="hidden lg:flex items-center gap-5 xl:gap-8 mr-auto ml-6 xl:ml-12">
         <li v-for="item in PRIMARY_NAV" :key="item.label">
           <RouterLink :to="item.to" class="nav-link tec-nav-link">
             {{ item.label }}
@@ -91,7 +91,7 @@ watch(
       </ul>
 
       <!-- CTA desktop -->
-      <div class="hidden lg:flex items-center gap-10">
+      <div class="hidden lg:flex items-center gap-5 xl:gap-10">
         <RouterLink :to="CONTACT_NAV.to" class="nav-link tec-nav-link">
           {{ CONTACT_NAV.label }}
         </RouterLink>

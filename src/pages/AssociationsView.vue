@@ -16,6 +16,7 @@ import SearchInput from '@/components/SearchInput.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import RichText from '@/components/ui/RichText.vue';
 import { useModal } from '@/composables/useModal';
+import { routeNames } from '@/router';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
 import type { Association } from '@/types';
@@ -197,7 +198,10 @@ onMounted(async () => {
 <template>
   <section class="max-w-6xl mx-auto px-4 py-12 md:py-20">
     <header class="mb-10">
-      <h1 class="font-bebas text-4xl md:text-5xl lg:text-6xl text-white">{{ texts.hero.title }}</h1>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="font-bebas text-4xl md:text-5xl lg:text-6xl text-white">{{ texts.hero.title }}</h1>
+        <RouterLink :to="{ name: routeNames.Adhesion }" class="btn-red px-6! py-3! text-base! md:px-10! md:py-4! md:text-xl!">{{ ui.associations.join }}</RouterLink>
+      </div>
       <p v-if="texts.hero.subtitle" class="mt-4 text-lg text-gray-400 max-w-2xl"><RichText :text="texts.hero.subtitle" /></p>
     </header>
 

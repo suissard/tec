@@ -36,7 +36,8 @@ const HERO_IMAGE = publicUrl('/media/hero-esport.jpg');
 
 /* ------------------------------------------------------------- données */
 const upcomingEvents = computed<EventItem[]>(() => dataStore.getUpcomingEvents(3));
-const associations = computed<Association[]>(() => dataStore.associations.slice(0, 7));
+/** Accueil : les 6 premières associations du JSON (les autres sont dans l'annuaire). */
+const associations = computed<Association[]>(() => dataStore.associations.slice(0, 6));
 
 
 

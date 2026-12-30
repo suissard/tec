@@ -61,9 +61,12 @@ function onLogoError(event: Event): void {
       </div>
     </div>
 
-    <p class="mt-4 text-sm text-[#333] line-clamp-3 flex-1">
-      {{ association.description }}
-    </p>
+    <!-- flex-1 sur le parent : sur le paragraphe lui-même, il annule la coupe à 3 lignes -->
+    <div class="mt-4 flex-1">
+      <p class="text-sm text-[#333] line-clamp-3">
+        {{ association.description }}
+      </p>
+    </div>
 
     <ul v-if="games.length > 0" class="mt-4 flex flex-wrap gap-1.5" :aria-label="ui.associations.games">
       <li

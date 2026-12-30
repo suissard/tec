@@ -39,8 +39,6 @@ export const LOGO_PLACEHOLDER = 'https://placehold.co/200x200/1a5c4a/ffffff?text
 /** Clés de stockage localStorage */
 export const STORAGE_KEYS = {
   cookieConsent: 'tec_cookie_consent',
-  contacts: 'tec_contacts',
-  volunteers: 'tec_volunteers',
   adhesions: 'tec_adhesions',
   /** Brouillon du formulaire bénévole (multi-étapes) */
   volunteerDraft: 'tec_volunteer_draft',

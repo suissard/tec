@@ -1,59 +1,35 @@
 <script setup lang="ts">
 /**
  * Page « Qui sommes-nous ? » — présentation du collectif :
- * mission, bureau (2 membres), partenaires, chiffres clés et histoire (jalons).
+ * mission, bureau, partenaires et chiffres clés.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted } from 'vue';
 
 import HeroSection from '@/components/HeroSection.vue';
-import Accordion, { type AccordionItem } from '@/components/ui/Accordion.vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
 import ImageCarousel, { type CarouselItem } from '@/components/ui/ImageCarousel.vue';
 import StatsCounter, { type StatItem } from '@/components/StatsCounter.vue';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
-import { LOGO_PLACEHOLDER, STORAGE_KEYS } from '@/utils/constants';
+import { LOGO_PLACEHOLDER } from '@/utils/constants';
 import { format, pages, ui } from '@/utils/content';
+import { toLink } from '@/utils/navigation';
 import { publicUrl } from '@/utils/paths';
 
-/** Textes de la page (`pages.about` de `content.json`) : équipe, partenaires, jalons… */
+/** Textes de la page (`pages.about` de `content.json`) : équipe, partenaires… */
 const texts = pages.about;
 const TEAM = texts.team.members;
+const joinButton = toLink(texts.team.join.button);
 const PARTNERS: CarouselItem[] = texts.partners.logos;
-const HISTORY: AccordionItem[] = texts.history.items;
 
 const dataStore = useDataStore();
 const appStore = useAppStore();
-
-/** Nombre de candidatures bénévoles enregistrées dans le navigateur. */
-const volunteerCount = ref(0);
-
-function countStoredEntries(key: string): number {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return 0;
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.length : 0;
-  } catch {
-    return 0;
-  }
-}
-
-/** Villes uniques déclarées par les associations membres. */
-const uniqueCities = computed<string[]>(() => {
-  const unique = new Set<string>();
-  dataStore.associations.forEach((association) => {
-    const city = association.city?.trim();
-    if (city) unique.add(city);
-  });
-  return [...unique];
-});
 
 /** Chiffres clés du réseau (compteurs animés). */
 const stats = computed<StatItem[]>(() => [
   { value: dataStore.associations.length, label: texts.stats.associations },
   { value: dataStore.getUpcomingEvents().length, label: texts.stats.upcomingEvents },
-  { value: volunteerCount.value, label: texts.stats.volunteers },
-  { value: uniqueCities.value.length, label: texts.stats.cities },
+  { value: texts.stats.volunteersCount, label: texts.stats.volunteers },
 ]);
 
 /** Repli visuel si la photo de l'équipe est absente (404). */
@@ -65,8 +41,6 @@ function onPhotoError(event: Event): void {
 }
 
 onMounted(async () => {
-  volunteerCount.value = countStoredEntries(STORAGE_KEYS.volunteers);
-
   appStore.setLoading(true);
   try {
     await dataStore.loadAll();
@@ -97,6 +71,15 @@ onMounted(async () => {
         <p class="mt-4 max-w-3xl text-sm md:text-base text-gray-400 leading-relaxed">
           {{ texts.mission.text }}
         </p>
+        <ul class="mt-3 max-w-3xl space-y-2 text-sm md:text-base text-gray-400 leading-relaxed">
+          <li v-for="goal in texts.mission.goals" :key="goal" class="flex gap-3">
+            <span class="font-bold text-brand-red-light" aria-hidden="true">–</span>
+            <span>{{ goal }}</span>
+          </li>
+        </ul>
+        <p class="mt-4 max-w-3xl text-sm md:text-base text-gray-400 leading-relaxed">
+          {{ texts.mission.closing }}
+        </p>
       </div>
     </section>
 
@@ -107,7 +90,7 @@ onMounted(async () => {
       </p>
       <h2 id="about-team" class="mt-1 font-bebas text-3xl md:text-4xl text-white">{{ texts.team.title }}</h2>
 
-      <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:mx-auto lg:max-w-3xl">
+      <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <article
           v-for="member in TEAM"
           :key="member.name"
@@ -122,8 +105,18 @@ onMounted(async () => {
           />
           <h3 class="mt-4 font-bebas text-xl text-white">{{ member.name }}</h3>
           <p class="text-xs uppercase tracking-wider text-brand-red-light">{{ member.role }}</p>
-          <p class="mt-3 text-sm text-gray-400">{{ member.bio }}</p>
+          <p class="mt-3 text-sm font-semibold text-gray-200">{{ member.bio }}</p>
+          <blockquote v-if="member.quote" class="mt-3 text-sm italic leading-relaxed text-gray-400">
+            «&nbsp;{{ member.quote }}&nbsp;»
+          </blockquote>
         </article>
+      </div>
+
+      <div class="mt-8 text-center">
+        <p class="text-sm md:text-base text-gray-400">{{ texts.team.join.text }}</p>
+        <BaseButton class="mt-4" variant="primary" size="lg" :to="joinButton.to">{{
+          joinButton.label
+        }}</BaseButton>
       </div>
     </section>
 
@@ -147,18 +140,5 @@ onMounted(async () => {
 
     <!-- Chiffres clés -->
     <StatsCounter :stats="stats" />
-
-    <!-- Histoire -->
-    <section class="max-w-6xl mx-auto px-4 py-10 md:py-14" aria-labelledby="about-history">
-      <p class="font-rajdhani text-xs font-bold uppercase tracking-[0.25em] text-brand-red-light">
-        {{ texts.history.eyebrow }}
-      </p>
-      <h2 id="about-history" class="mt-1 font-bebas text-3xl md:text-4xl text-white">
-        {{ texts.history.title }}
-      </h2>
-      <div class="mt-6">
-        <Accordion :items="HISTORY" :default-open="[0]" />
-      </div>
-    </section>
   </div>
 </template>

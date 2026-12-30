@@ -10,7 +10,7 @@
 #   ./scripts/setup-github-pages.sh
 #
 # Domaine dédié (URL propres, sans hash) :
-#   SITE_URL=https://tec-asso.fr BASE_PATH=/ HASH_ROUTER=false \
+#   SITE_URL=https://toulouse-esport-connect.fr BASE_PATH=/ HASH_ROUTER=false \
 #     ./scripts/setup-github-pages.sh
 #
 # Le script est idempotent : relancez-le sans risque.

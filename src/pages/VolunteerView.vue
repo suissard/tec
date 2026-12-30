@@ -4,15 +4,13 @@
  * compétences, validation) avec brouillon persistant dans localStorage
  * et validation Zod par étape (`volunteerStepSchemas`).
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, onMounted, ref, watch } from 'vue';
 
 import HeroSection from '@/components/HeroSection.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseCheckbox from '@/components/ui/BaseCheckbox.vue';
 import BaseDatePicker from '@/components/ui/BaseDatePicker.vue';
 import BaseInput from '@/components/ui/BaseInput.vue';
-import BaseSelect, { type SelectOption } from '@/components/ui/BaseSelect.vue';
 import BaseTextarea from '@/components/ui/BaseTextarea.vue';
 import RichText from '@/components/ui/RichText.vue';
 import Stepper from '@/components/ui/Stepper.vue';
@@ -36,7 +34,6 @@ interface RecapItem {
 const dataStore = useDataStore();
 const appStore = useAppStore();
 const formStore = useFormStore();
-const router = useRouter();
 
 /** Textes de la page (`pages.volunteer` de `content.json`). */
 const texts = pages.volunteer;
@@ -62,12 +59,6 @@ const AVAILABILITY_OPTIONS: { id: VolunteerAvailability; label: string }[] = [
   ...VOLUNTEER_AVAILABILITIES,
 ];
 
-/** Langues proposées (choix unique, facultatif). */
-const LANGUAGE_OPTIONS: SelectOption[] = [
-  { value: '', label: labels.languages.unspecified },
-  ...labels.languages.options.map((language) => ({ value: language, label: language })),
-];
-
 /** Candidature vide (repli du brouillon et réinitialisation après envoi). */
 function createDefaultForm(): VolunteerFormData {
   return {
@@ -81,7 +72,6 @@ function createDefaultForm(): VolunteerFormData {
     availability: [],
     motivations: '',
     skills: [],
-    languages: '',
     hasDrivingLicence: false,
     hasVehicle: false,
     pastExperience: '',
@@ -102,10 +92,10 @@ const formData = draft.value;
 const step = ref(1);
 /** Vrai après le premier changement de saisie de l'étape courante. */
 const interacted = ref(false);
-/** Vrai une fois la candidature enregistrée (panneau de confirmation). */
+/** Champ piège (invisible) : un robot le remplit, un visiteur non. */
+const trap = ref('');
+/** Vrai une fois la candidature envoyée (panneau de confirmation). */
 const submitted = ref(false);
-
-let redirectTimer: ReturnType<typeof setTimeout> | null = null;
 
 /* ------------------------------------------------------------------ validation */
 /** Sous-ensemble de données validé par le schema de l'étape passée en argument. */
@@ -130,7 +120,6 @@ function stepPayload(currentStep: number): unknown {
     case 3:
       return {
         skills: data.skills,
-        languages: data.languages,
         hasDrivingLicence: data.hasDrivingLicence,
         hasVehicle: data.hasVehicle,
         pastExperience: data.pastExperience,
@@ -218,7 +207,6 @@ const recap = computed<RecapItem[]>(() => {
     },
     { label: labels.recap.motivations, value: data.motivations },
     { label: labels.skills.label, value: data.skills.join(', ') },
-    { label: labels.recap.languages, value: data.languages },
     { label: labels.drivingLicence.label, value: data.hasDrivingLicence ? labels.recap.yes : '' },
     { label: labels.vehicle.label, value: data.hasVehicle ? labels.recap.yes : '' },
     { label: labels.recap.pastExperience, value: data.pastExperience },
@@ -233,7 +221,7 @@ async function submit(): Promise<void> {
     return;
   }
 
-  const sent = await formStore.submitVolunteer({ ...formData.value });
+  const sent = await formStore.submitVolunteer({ ...formData.value }, trap.value);
 
   if (!sent) {
     appStore.showToast(
@@ -246,17 +234,7 @@ async function submit(): Promise<void> {
   submitted.value = true;
   appStore.showToast(labels.successToast, 'success');
   draft.remove();
-  redirectTimer = setTimeout(() => {
-    router.push('/');
-  }, 3000);
 }
-
-onBeforeUnmount(() => {
-  if (redirectTimer !== null) {
-    clearTimeout(redirectTimer);
-    redirectTimer = null;
-  }
-});
 
 onMounted(async () => {
   appStore.setLoading(true);
@@ -324,6 +302,15 @@ onMounted(async () => {
             :aria-label="labels.formLabel"
             @submit.prevent="step === 4 ? submit() : nextStep()"
           >
+            <input
+              v-model="trap"
+              type="text"
+              name="company-website"
+              tabindex="-1"
+              autocomplete="off"
+              aria-hidden="true"
+              class="hidden"
+            />
             <!-- Étape 1 — Profil -->
             <div v-if="step === 1" class="space-y-5">
               <h3 class="font-bebas text-2xl text-white">{{ stepTitle(0) }}</h3>
@@ -459,15 +446,6 @@ onMounted(async () => {
                   {{ fieldError('skills') }}
                 </p>
               </div>
-
-              <BaseSelect
-                v-model="formData.languages"
-                :label="labels.languages.label"
-                name="languages"
-                :options="LANGUAGE_OPTIONS"
-                :hint="labels.languages.hint"
-                :error="fieldError('languages')"
-              />
 
               <div class="flex flex-wrap gap-x-8 gap-y-3">
                 <BaseCheckbox

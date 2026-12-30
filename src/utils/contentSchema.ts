@@ -22,6 +22,7 @@ export const ROUTE_KEYS = [
   'Events',
   'News',
   'About',
+  'Services',
   'Contact',
   'Legal',
   'Volunteer',
@@ -96,24 +97,49 @@ const homePage = z.strictObject({
 const aboutPage = z.strictObject({
   meta,
   hero,
-  mission: section,
+  /** `goals` : objectifs affichés en liste sous le texte ; `closing` : phrase après la liste */
+  mission: section.extend({ goals: z.array(text).min(1), closing: text }),
   team: z.strictObject({
     eyebrow: text,
     title: text,
-    members: z.array(z.strictObject({ name: text, role: text, photo: text, bio: text })),
+    join: z.strictObject({ text, button: link }),
+    /** `bio` : domaine en une ligne ; `quote` : citation (guillemets ajoutés à l'affichage) */
+    members: z.array(
+      z.strictObject({ name: text, role: text, photo: text, bio: text, quote: text.optional() })
+    ),
   }),
   partners: z.strictObject({
     eyebrow: text,
     title: text,
-    logos: z.array(z.strictObject({ src: text, alt: text, label: text.optional() })),
+    logos: z.array(
+      z.strictObject({ src: text, alt: text, label: text.optional(), href: z.url().optional() })
+    ),
   }),
   stats: z.strictObject({
     associations: text,
     upcomingEvents: text,
     volunteers: text,
-    cities: text,
+    volunteersCount: z.number().int().nonnegative(),
   }),
-  history: z.strictObject({ eyebrow: text, title: text, items: z.array(accordionItem) }),
+});
+
+const servicesPage = z.strictObject({
+  meta,
+  hero,
+  /** Libellé devant le public visé de chaque prestation */
+  audienceLabel: text,
+  items: z.array(
+    z.strictObject({
+      /** Ancre de la prestation (ex. `/services#tournoi`) */
+      id: z.string().regex(/^[\w-]+$/, 'Identifiant sans espace ni accent'),
+      icon: z.enum(['gamepad', 'trophy', 'message']),
+      title: text,
+      text,
+      points: z.array(text).min(1),
+      audience: text,
+    })
+  ),
+  contact: z.strictObject({ title: text, text, button: link }),
 });
 
 const eventsPage = z.strictObject({
@@ -183,13 +209,6 @@ const contactPage = z.strictObject({
     eyebrow: text,
     title: text,
     items: z.array(detail),
-    map: z.strictObject({
-      embedUrl: z.url(),
-      linkUrl: z.url(),
-      title: text,
-      caption: text,
-      linkLabel: text,
-    }),
   }),
   form: section,
   faq: z.strictObject({ eyebrow: text, title: text, items: z.array(accordionItem) }),
@@ -242,23 +261,30 @@ const adhesionPage = z.strictObject({
       z.strictObject({
         price: text,
         title: z.array(text).min(1),
+        /** Condition particulière, avec un lien interne */
+        note: z.strictObject({ text, link }).optional(),
         groups: z.array(z.strictObject({ title: text, items: z.array(text) })),
       })
     ),
   }),
-  intro: z.strictObject({
+  /** Adhésion et paiement délégués à Yapla */
+  yapla: z.strictObject({
+    joinUrl: z.url(),
+    memberUrl: z.url(),
+    joinButton: text,
+    joinLabel: text,
+    period: text,
+    notice: text,
+    memberQuestion: text,
+    memberLink: text,
+  }),
+  help: z.strictObject({
     eyebrow: text,
     title: text,
     text,
     primaryButton: link,
     secondaryButton: link,
   }),
-  tabs: z.strictObject({ indiv: text, asso: text }),
-  indivTitle: text,
-  assoTitle: text,
-  assoFee: z.strictObject({ label: text, price: text, detail: text }),
-  submitButton: text,
-  success: z.strictObject({ title: text, text, button: link }),
 });
 
 const notFoundPage = z.strictObject({ meta, title: text, text, button: link });
@@ -349,7 +375,7 @@ const uiTexts = z.strictObject({
     websiteOf: template('name'),
     discord: text,
     discordOf: template('name'),
-    email: text,
+    socialOf: template('network', 'name'),
     emailTo: template('name'),
     join: text,
     filtersLabel: text,
@@ -375,6 +401,7 @@ const uiTexts = z.strictObject({
     organizer: text,
     seats: text,
     registered: template('current', 'max'),
+    seatsTotal: template('max'),
     seatsLeft: template('count'),
     noSeats: text,
     unlimitedSeats: text,
@@ -465,19 +492,12 @@ const formTexts = z.strictObject({
     }),
     motivations: z.strictObject({ label: text, placeholder: text, hint: text }),
     skills: z.strictObject({ label: text, placeholder: text, hint: text }),
-    languages: z.strictObject({
-      label: text,
-      hint: text,
-      unspecified: text,
-      options: z.array(text).min(1),
-    }),
     drivingLicence: z.strictObject({ label: text }),
     vehicle: z.strictObject({ label: text }),
     pastExperience: z.strictObject({ label: text, placeholder: text, hint: text }),
     recap: z.strictObject({
       email: text,
       motivations: text,
-      languages: text,
       pastExperience: text,
       yes: text,
       empty: text,
@@ -486,6 +506,7 @@ const formTexts = z.strictObject({
     next: text,
     completeRequired: text,
     submit: text,
+    sendFailed: text,
     successToast: text,
   }),
   adhesion: z.strictObject({
@@ -556,11 +577,22 @@ export const contentSchema = z.strictObject({
     defaultDescription: text,
     socials: z.array(
       z.strictObject({
-        icon: z.enum(['x', 'discord', 'twitch', 'instagram']),
+        icon: z.enum([
+          'x',
+          'discord',
+          'twitch',
+          'instagram',
+          'facebook',
+          'linkedin',
+          'youtube',
+          'tiktok',
+        ]),
         url: z.url(),
         label: text,
       })
     ),
+    /** Programme Google qui reçoit le formulaire de contact (vide = non activé) */
+    contactEndpoint: z.union([z.literal(''), z.url()]),
   }),
   navigation: z.strictObject({
     primary: z.array(link),
@@ -604,6 +636,7 @@ export const contentSchema = z.strictObject({
   pages: z.strictObject({
     home: homePage,
     about: aboutPage,
+    services: servicesPage,
     events: eventsPage,
     news: newsPage,
     associations: associationsPage,

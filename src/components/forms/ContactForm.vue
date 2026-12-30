@@ -22,6 +22,8 @@ const formStore = useFormStore();
 
 const formData = reactive<ContactFormData>({ name: '', email: '', subject: '', message: '' });
 const errors = reactive<ContactFieldErrors>({});
+/** Champ piège (invisible) : un robot le remplit, un visiteur non. */
+const trap = ref('');
 const submitError = ref('');
 const successMessage = ref('');
 
@@ -65,7 +67,7 @@ async function submit(): Promise<void> {
     return;
   }
 
-  const submitted = await formStore.submitContact({ ...formData });
+  const submitted = await formStore.submitContact({ ...formData, trap: trap.value });
 
   if (submitted) {
     successMessage.value = texts.success;
@@ -87,6 +89,15 @@ async function submit(): Promise<void> {
     :aria-label="texts.formLabel"
     @submit.prevent="submit"
   >
+    <input
+      v-model="trap"
+      type="text"
+      name="company-website"
+      tabindex="-1"
+      autocomplete="off"
+      aria-hidden="true"
+      class="hidden"
+    />
     <div>
       <label for="contact-name" class="block text-xs font-medium text-gray-300 mb-1">
         {{ texts.name.label }} <span class="text-brand-red-light">*</span>

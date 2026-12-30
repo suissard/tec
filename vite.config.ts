@@ -23,7 +23,7 @@ const BUNDLED_DATA_FILES = new Set(['content.json']);
 /**
  * Base path public du site (préfixe de toutes les URL d'assets).
  *
- * - `/` (défaut) : domaine dédié (tec-asso.fr, Netlify, Vercel…).
+ * - `/` (défaut) : domaine dédié (toulouse-esport-connect.fr, Netlify, Vercel…).
  * - `/tec/` : GitHub Pages « project site » (`https://<user>.github.io/tec/`),
  *   surchargeable en CI via `VITE_BASE_PATH`.
  *
@@ -200,7 +200,7 @@ function tecHtmlTexts(): Plugin {
  * `dist/sitemap.xml` et `dist/robots.txt`. Surchargeable (CI, hébergeur,
  * prévisualisation…) via `VITE_SITE_URL`.
  */
-const SITE_URL = (process.env.VITE_SITE_URL || 'https://tec-asso.fr').replace(/\/+$/, '');
+const SITE_URL = (process.env.VITE_SITE_URL || 'https://toulouse-esport-connect.fr').replace(/\/+$/, '');
 
 /**
  * Routes statiques du sitemap — miroir de `src/router/index.ts`
@@ -212,6 +212,7 @@ const STATIC_ROUTES: readonly string[] = [
   '/evenements',
   '/actualites',
   '/qui-sommes-nous',
+  '/services',
   '/contact',
   '/mentions-legales',
   '/benevolat',
@@ -225,6 +226,7 @@ const CHANGEFREQ: Record<string, string> = {
   '/evenements': 'weekly',
   '/actualites': 'weekly',
   '/qui-sommes-nous': 'yearly',
+  '/services': 'monthly',
   '/contact': 'monthly',
   '/mentions-legales': 'yearly',
   '/benevolat': 'monthly',
@@ -239,6 +241,7 @@ const PRIORITY: Record<string, number> = {
   '/evenements': 0.8,
   '/actualites': 0.7,
   '/qui-sommes-nous': 0.6,
+  '/services': 0.8,
   '/contact': 0.5,
   '/mentions-legales': 0.3,
   '/benevolat': 0.6,

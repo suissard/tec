@@ -100,6 +100,20 @@ describe('useDataStore', () => {
     expect(mockFetch.mock.calls.length).toBe(callsAfterFirst + 3);
   });
 
+  it('getOrganizerLogo renvoie le logo du premier organisateur cité', async () => {
+    mockApi([
+      { ...mockAssociations[0], name: 'OSV', logo: '/osv.png' },
+      { ...mockAssociations[1], name: 'TVSF', logo: '/tvsf.png', logoOnDark: true },
+    ]);
+    const store = useDataStore();
+    await store.loadAll();
+    const logoOf = (organizer: string) => store.getOrganizerLogo({ ...mockEvents[0], organizer });
+    expect(logoOf('TVSF & OSV')).toMatchObject({ src: '/tvsf.png', onDark: true });
+    expect(logoOf('OSV')).toMatchObject({ src: '/osv.png', onDark: false });
+    expect(logoOf('Toulouse Esport Connect')?.src).toBe('/media/logo-clair.svg');
+    expect(logoOf('Inconnu')).toBeUndefined();
+  });
+
   it('loadAll capture une erreur réseau', async () => {
     const store = useDataStore();
     mockFetch.mockRejectedValue(new Error('réseau KO'));

@@ -12,15 +12,31 @@ export interface Association {
   description: string;
   email?: string;
   logo: string;
+  /** Logo clair : à poser sur un fond sombre (visuel des événements) */
+  logoOnDark?: boolean;
   /** Classes CSS Tailwind appliquées au logo (ombres portées spécifiques) */
   imgClass?: string;
   /** Liste de jeux séparés par des virgules */
   games?: string;
   website?: string;
+  /** Texte du lien vers le site (défaut : « Site web ») */
+  websiteLabel?: string;
   /** Ville de l'association (optionnelle : filtrage de l'annuaire) */
   city?: string;
   /** Lien Discord public (optionnel) */
   discord?: string;
+  /** Autres réseaux sociaux, affichés dans l'ordre (Discord a son propre champ) */
+  socials?: AssociationSocial[];
+}
+
+/** Réseaux sociaux reconnus sur une fiche association */
+export type SocialNetwork =
+  'discord' | 'instagram' | 'x' | 'linkedin' | 'tiktok' | 'twitch' | 'youtube' | 'facebook';
+
+/** Lien vers un réseau social d'une association */
+export interface AssociationSocial {
+  network: SocialNetwork;
+  url: string;
 }
 
 /** Statut calculé ou déclaré d'un événement */
@@ -39,6 +55,8 @@ export interface EventItem {
   badgeColor?: string;
   location?: string;
   url?: string;
+  /** Horaire affiché tel quel (ex. « 19h – 22h ») */
+  time?: string;
   /** Date de fin ISO (événement sur plusieurs jours) */
   endDate?: string;
   /** URL d'inscription (repli sur `url` si absente) */
@@ -84,6 +102,8 @@ export interface ContactFormData {
   email: string;
   subject: string;
   message: string;
+  /** Champ piège invisible : rempli uniquement par les robots */
+  trap?: string;
 }
 
 /** Catégories d'adhésion possibles */
@@ -152,7 +172,6 @@ export interface VolunteerFormData {
   motivations: string;
   /** Compétences techniques (tags) */
   skills: string[];
-  languages: string;
   hasDrivingLicence: boolean;
   hasVehicle: boolean;
   pastExperience: string;

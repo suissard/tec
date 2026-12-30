@@ -6,9 +6,11 @@
 import { computed } from 'vue';
 
 import { useModal } from '@/composables/useModal';
+import { useDataStore } from '@/stores/data';
 import { IMAGE_PLACEHOLDER } from '@/utils/constants';
 import { format, plural, ui } from '@/utils/content';
 import { formatDateLong, resolveEventStatus } from '@/utils/helpers';
+import { publicUrl } from '@/utils/paths';
 import type { EventItem, EventStatus } from '@/types';
 
 interface Props {
@@ -25,19 +27,27 @@ const props = withDefaults(defineProps<Props>(), {
   size: 'xl',
 });
 
+const dataStore = useDataStore();
 const { close } = useModal();
 
 const STATUS_CLASSES: Record<EventStatus, string> = {
-  open: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40',
-  full: 'bg-amber-500/15 text-amber-400 border-amber-500/40',
-  cancelled: 'bg-rose-500/15 text-rose-400 border-rose-500/40',
-  past: 'bg-white/10 text-gray-400 border-white/20',
+  open: 'bg-[#0b2a20] text-emerald-400 border-emerald-500/40',
+  full: 'bg-[#33260c] text-amber-400 border-amber-500/40',
+  cancelled: 'bg-[#351019] text-rose-400 border-rose-500/40',
+  past: 'bg-[#26262b] text-gray-300 border-white/20',
 };
 
 const status = computed<EventStatus>(() => resolveEventStatus(props.event));
 
+/** Logo de l'organisateur, utilisé quand l'événement n'a pas d'image. */
+const organizerLogo = computed(() =>
+  props.event.image ? undefined : dataStore.getOrganizerLogo(props.event)
+);
+
 /** Image de couverture avec repli sur le placeholder TEC. */
-const imageUrl = computed(() => props.event.image ?? IMAGE_PLACEHOLDER);
+const imageUrl = computed(() =>
+  publicUrl(props.event.image ?? organizerLogo.value?.src ?? IMAGE_PLACEHOLDER)
+);
 
 /** Date (ou période) complète de l'événement. */
 const dateLabel = computed(() =>
@@ -101,11 +111,19 @@ function register(): void {
       <img
         :src="imageUrl"
         :alt="format(ui.events.imageAlt, { title: event.title })"
-        class="h-full w-full object-cover"
+        class="h-full w-full"
+        :class="
+          organizerLogo
+            ? [
+                'object-contain p-8 bg-gradient-to-br',
+                organizerLogo.onDark ? 'from-[#1b2236] to-[#0e1322]' : 'from-white to-[#dcdcdc]',
+              ]
+            : 'object-cover'
+        "
         @error="onImageError"
       />
       <span
-        class="absolute left-4 top-4 rounded-full border px-3 py-1 text-[11px] font-rajdhani font-bold uppercase tracking-wider backdrop-blur-sm"
+        class="absolute left-4 top-4 rounded-full border px-3 py-1 text-[11px] font-rajdhani font-bold uppercase tracking-wider"
         :class="STATUS_CLASSES[status]"
       >
         {{ ui.events.status[status] }}
@@ -125,6 +143,7 @@ function register(): void {
         <dt class="text-[11px] uppercase tracking-wider text-gray-500">{{ ui.events.date }}</dt>
         <dd class="mt-1 text-sm text-gray-100">
           🗓 {{ dateLabel }}
+          <span v-if="event.time" class="block">🕒 {{ event.time }}</span>
           <span v-if="durationLabel" class="block text-xs text-gray-400">
             {{ format(ui.events.duration, { duration: durationLabel }) }}
           </span>
@@ -157,6 +176,9 @@ function register(): void {
                   : ui.events.noSeats
               }}
             </span>
+          </template>
+          <template v-else-if="event.maxParticipants">
+            {{ format(ui.events.seatsTotal, { max: event.maxParticipants }) }}
           </template>
           <template v-else>{{ ui.events.unlimitedSeats }}</template>
         </dd>

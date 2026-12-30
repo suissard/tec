@@ -124,7 +124,7 @@ Chaque formulaire expose **ses données** (`reactive`) et **son état de soumiss
 
 | Export | Type | Contenu |
 |---|---|---|
-| `VOLUNTEER_INTERESTS` | `readonly string[]` | Domaines d'intérêt : Événementiel, Communication, Technique, Encadrement, Logistique |
+| `VOLUNTEER_INTERESTS` | `readonly string[]` | Domaines d'intérêt : Événementiel, Communication, Administratif, Commercial, Créatif, Logistique |
 | `VOLUNTEER_AVAILABILITIES` | `readonly { id, label }[]` | Journée / Soirée / Week-end |
 | `CONTRIBUTION_OPTIONS` | `readonly { value, label }[]` | 1 € membre individuel, 5 € membre sympathisant |
 | `PAYMENT_OPTIONS` | `readonly { value, label }[]` | Carte bancaire / Chèque / Virement (stub — aucun paiement en ligne) |
@@ -133,8 +133,8 @@ Chaque formulaire expose **ses données** (`reactive`) et **son état de soumiss
 
 | Action | Signature | Retour | Description |
 |---|---|---|---|
-| `submitContact` | `(data?: ContactFormData)` | `Promise<boolean>` | Synchronise `data` dans le store, valide (champs requis + regex email), persiste dans `tec_contacts`, réinitialise puis `success = true` |
-| `submitVolunteer` | `(data?: VolunteerFormData)` | `Promise<boolean>` | Validation **Zod** `volunteerSchema`, persistance `tec_volunteer_draft` → `tec_volunteers`, réinitialisation complète (listes incluses) |
+| `submitContact` | `(data?: ContactFormData)` | `Promise<boolean>` | Synchronise `data` dans le store, valide (champs requis + regex email), envoie au programme Google (`services/contact`), réinitialise puis `success = true` |
+| `submitVolunteer` | `(data?: VolunteerFormData)` | `Promise<boolean>` | Validation **Zod** `volunteerSchema`, envoi au programme Google (`services/contact`), réinitialisation complète (listes incluses) |
 | `submitAdhesion` | `(data, kind: 'indiv' \| 'asso')` | `Promise<boolean>` | Choisit `adhesionIndivSchema` ou `adhesionAssoSchema`, persistance `tec_adhesions` (avec `kind`), réinitialise le formulaire concerné |
 | `resetContact` | `()` | `{void}` | Champs + état de soumission |
 | `resetVolunteer` | `()` | `{void}` | Champs (`interests`, `availability`, `skills` vidés) + état |

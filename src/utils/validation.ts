@@ -78,7 +78,6 @@ export const volunteerMotivationsSchema = z.object({
 /** Étape 3 — Compétences */
 export const volunteerSkillsSchema = z.object({
   skills: z.array(z.string().min(1)),
-  languages: optionalString(),
   hasDrivingLicence: z.boolean(),
   hasVehicle: z.boolean(),
   pastExperience: optionalString(),

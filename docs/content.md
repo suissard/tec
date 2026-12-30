@@ -36,14 +36,14 @@ Chaque page possède un bloc `meta` : `title` (titre de l'onglet, suivi de
 - **Lien** : syntaxe Markdown `[texte du lien](cible)` :
   - page du site : `[nos mentions légales](/mentions-legales)` ;
   - ancre de la page courante : `[Cookies](#cookies)` ;
-  - email : `[contact@tec-asso.fr](mailto:contact@tec-asso.fr)` ;
+  - email : `[contact@toulouse-esport-connect.fr](mailto:contact@toulouse-esport-connect.fr)` ;
   - site externe (nouvel onglet) : `[Discord](https://discord.gg/…)`.
 - **Texte à trous** : `{name}`, `{count}`… sont remplacés à l'affichage. On peut les
   déplacer dans la phrase, jamais les supprimer ni les traduire.
 - **Singulier / pluriel** : `{ "one": "{count} résultat", "other": "{count} résultats" }`.
 - Le HTML n'est **pas** interprété (il s'affiche tel quel).
 - **Boutons et liens de menu** : `{ "label": "…", "route": "Events" }`. Valeurs
-  de `route` possibles : `Home`, `About`, `Events`, `News`, `Associations`,
+  de `route` possibles : `Home`, `About`, `Services`, `Events`, `News`, `Associations`,
   `Contact`, `Legal`, `Volunteer`, `Adhesion`. Ancre facultative :
   `"hash": "rgpd"`.
 - Les listes (FAQ, jalons, membres du bureau, partenaires, sections des mentions
@@ -82,7 +82,7 @@ Le site est aujourd'hui en français uniquement. La structure est prête :
 3. reste à développer : le choix de la langue dans `src/utils/content.ts`, un
    sélecteur dans l'en-tête, et la traduction des trois fichiers de données.
 
-Les options `languages` et `interests` du formulaire bénévole sont enregistrées
+Les options `interests` du formulaire bénévole sont enregistrées
 avec leur libellé : prévoir des identifiants stables avant d'ouvrir une 2ᵉ langue.
 
 ## Dans le code

@@ -138,7 +138,7 @@ construit et publie `dist/` via `actions/deploy-pages`.
 
    Surcharger via les **variables de dépôt** (Settings → Secrets and variables →
    Actions → Variables) : `BASE_PATH`, `HASH_ROUTER`, `SITE_URL`. Pour un
-   domaine dédié (`tec-asso.fr`), mettre `BASE_PATH=/` et
+   domaine dédié (`toulouse-esport-connect.fr`), mettre `BASE_PATH=/` et
    `HASH_ROUTER=false`.
 3. Après déploiement, l'URL est `https://<user>.github.io/<dépôt>/` (le
    `index.html` doit charger `/tec/assets/index-*.js`, pas `/assets/…`).
