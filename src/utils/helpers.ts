@@ -4,6 +4,8 @@
 
 import type { EventItem, EventStatus } from '@/types';
 
+import { content } from '@/utils/content';
+
 /**
  * Résout le statut affichable d'un événement (statut explicite, date ou jauge).
  *
@@ -38,7 +40,7 @@ export function resolveEventStatus(event: EventItem, today = new Date()): EventS
 export function formatDateLong(isoDate: string): string {
   const date = parseIsoDate(isoDate);
   if (!date) return isoDate;
-  return new Intl.DateTimeFormat('fr-FR', {
+  return new Intl.DateTimeFormat(content.site.locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -56,7 +58,7 @@ export function formatDateLong(isoDate: string): string {
 export function formatDateShort(isoDate: string): string {
   const date = parseIsoDate(isoDate);
   if (!date) return isoDate;
-  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
+  return new Intl.DateTimeFormat(content.site.locale, { day: 'numeric', month: 'short' })
     .format(date)
     .toUpperCase();
 }
@@ -114,7 +116,7 @@ export function truncate(text: string, maxLength: number): string {
  * formatNumber(1250); // "1 250"
  */
 export function formatNumber(value: number): string {
-  return new Intl.NumberFormat('fr-FR').format(value);
+  return new Intl.NumberFormat(content.site.locale).format(value);
 }
 
 /**

@@ -7,6 +7,7 @@ import { computed } from 'vue';
 
 import { useModal } from '@/composables/useModal';
 import { IMAGE_PLACEHOLDER } from '@/utils/constants';
+import { format, plural, ui } from '@/utils/content';
 import { formatDateLong, resolveEventStatus } from '@/utils/helpers';
 import type { EventItem, EventStatus } from '@/types';
 
@@ -26,18 +27,14 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { close } = useModal();
 
-const STATUS_META: Record<EventStatus, { label: string; classes: string }> = {
-  open: {
-    label: 'Inscriptions ouvertes',
-    classes: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40',
-  },
-  full: { label: 'Complet', classes: 'bg-amber-500/15 text-amber-400 border-amber-500/40' },
-  cancelled: { label: 'Annulé', classes: 'bg-rose-500/15 text-rose-400 border-rose-500/40' },
-  past: { label: 'Terminé', classes: 'bg-white/10 text-gray-400 border-white/20' },
+const STATUS_CLASSES: Record<EventStatus, string> = {
+  open: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40',
+  full: 'bg-amber-500/15 text-amber-400 border-amber-500/40',
+  cancelled: 'bg-rose-500/15 text-rose-400 border-rose-500/40',
+  past: 'bg-white/10 text-gray-400 border-white/20',
 };
 
 const status = computed<EventStatus>(() => resolveEventStatus(props.event));
-const statusMeta = computed(() => STATUS_META[status.value]);
 
 /** Image de couverture avec repli sur le placeholder TEC. */
 const imageUrl = computed(() => props.event.image ?? IMAGE_PLACEHOLDER);
@@ -45,7 +42,10 @@ const imageUrl = computed(() => props.event.image ?? IMAGE_PLACEHOLDER);
 /** Date (ou période) complète de l'événement. */
 const dateLabel = computed(() =>
   props.event.endDate
-    ? `Du ${formatDateLong(props.event.date)} au ${formatDateLong(props.event.endDate)}`
+    ? format(ui.events.period, {
+        start: formatDateLong(props.event.date),
+        end: formatDateLong(props.event.endDate),
+      })
     : formatDateLong(props.event.date)
 );
 
@@ -55,7 +55,7 @@ const durationLabel = computed(() => {
   const start = new Date(props.event.date).getTime();
   const end = new Date(props.event.endDate).getTime();
   const days = Math.round((end - start) / 86_400_000) + 1;
-  return days > 1 ? `${days} jours` : '1 jour';
+  return plural(Math.max(1, days), ui.events.durationDays);
 });
 
 /** Places restantes — `null` si la jauge n'est pas renseignée. */
@@ -100,15 +100,15 @@ function register(): void {
     <div class="relative aspect-video overflow-hidden rounded-2xl">
       <img
         :src="imageUrl"
-        :alt="`Visuel : ${event.title}`"
+        :alt="format(ui.events.imageAlt, { title: event.title })"
         class="h-full w-full object-cover"
         @error="onImageError"
       />
       <span
         class="absolute left-4 top-4 rounded-full border px-3 py-1 text-[11px] font-rajdhani font-bold uppercase tracking-wider backdrop-blur-sm"
-        :class="statusMeta.classes"
+        :class="STATUS_CLASSES[status]"
       >
-        {{ statusMeta.label }}
+        {{ ui.events.status[status] }}
       </span>
     </div>
 
@@ -122,42 +122,51 @@ function register(): void {
     <!-- Informations pratiques -->
     <dl class="grid gap-3 sm:grid-cols-2">
       <div class="rounded-xl border border-brand-card-border bg-white/[0.03] p-4">
-        <dt class="text-[11px] uppercase tracking-wider text-gray-500">Date</dt>
+        <dt class="text-[11px] uppercase tracking-wider text-gray-500">{{ ui.events.date }}</dt>
         <dd class="mt-1 text-sm text-gray-100">
           🗓 {{ dateLabel }}
           <span v-if="durationLabel" class="block text-xs text-gray-400">
-            Durée : {{ durationLabel }}
+            {{ format(ui.events.duration, { duration: durationLabel }) }}
           </span>
         </dd>
       </div>
       <div class="rounded-xl border border-brand-card-border bg-white/[0.03] p-4">
-        <dt class="text-[11px] uppercase tracking-wider text-gray-500">Lieu</dt>
+        <dt class="text-[11px] uppercase tracking-wider text-gray-500">{{ ui.events.location }}</dt>
         <dd class="mt-1 text-sm text-gray-100">
-          📍 {{ event.location ?? 'Toulouse et alentours' }}
+          📍 {{ event.location ?? ui.events.defaultLocation }}
         </dd>
       </div>
       <div class="rounded-xl border border-brand-card-border bg-white/[0.03] p-4">
-        <dt class="text-[11px] uppercase tracking-wider text-gray-500">Organisateur</dt>
+        <dt class="text-[11px] uppercase tracking-wider text-gray-500">{{ ui.events.organizer }}</dt>
         <dd class="mt-1 text-sm text-gray-100">🎯 {{ event.organizer }}</dd>
       </div>
       <div class="rounded-xl border border-brand-card-border bg-white/[0.03] p-4">
-        <dt class="text-[11px] uppercase tracking-wider text-gray-500">Places</dt>
+        <dt class="text-[11px] uppercase tracking-wider text-gray-500">{{ ui.events.seats }}</dt>
         <dd class="mt-1 text-sm text-gray-100">
           <template v-if="remainingSeats !== null">
-            {{ event.currentParticipants }} / {{ event.maxParticipants }} inscrits
+            {{
+              format(ui.events.registered, {
+                current: event.currentParticipants ?? 0,
+                max: event.maxParticipants ?? 0,
+              })
+            }}
             <span class="block text-xs text-gray-400">
-              {{ remainingSeats > 0 ? `${remainingSeats} place(s) restante(s)` : 'Plus de places' }}
+              {{
+                remainingSeats > 0
+                  ? format(ui.events.seatsLeft, { count: remainingSeats })
+                  : ui.events.noSeats
+              }}
             </span>
           </template>
-          <template v-else>Jauge non limitée</template>
+          <template v-else>{{ ui.events.unlimitedSeats }}</template>
         </dd>
       </div>
     </dl>
 
     <!-- Description -->
-    <section aria-label="Description de l’événement">
+    <section :aria-label="ui.events.descriptionLabel">
       <h4 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300">
-        Au programme
+        {{ ui.events.programTitle }}
       </h4>
       <p class="mt-2 text-sm text-gray-400 leading-relaxed">{{ event.description }}</p>
     </section>
@@ -168,10 +177,10 @@ function register(): void {
         v-if="canRegister"
         type="button"
         class="inline-flex items-center justify-center rounded-xl bg-brand-red px-6 py-2.5 text-sm font-rajdhani font-bold uppercase tracking-wider text-white glow-red-sm hover:bg-brand-red-hover transition-colors focus-visible:outline-none"
-        :aria-label="`S’inscrire à ${event.title} (nouvel onglet)`"
+        :aria-label="format(ui.events.registerTo, { title: event.title })"
         @click="register()"
       >
-        S’inscrire
+        {{ ui.events.register }}
       </button>
       <RouterLink
         v-else
@@ -179,14 +188,14 @@ function register(): void {
         class="inline-flex items-center justify-center rounded-xl border border-brand-red/60 px-6 py-2.5 text-sm font-rajdhani font-bold uppercase tracking-wider text-brand-red-light hover:bg-brand-red/10 transition-colors focus-visible:outline-none"
         @click="close()"
       >
-        Demander des infos
+        {{ ui.events.askInfo }}
       </RouterLink>
       <button
         type="button"
         class="rounded-xl border border-brand-card-border px-6 py-2.5 text-sm font-rajdhani font-bold uppercase tracking-wider text-gray-300 hover:text-white hover:border-brand-red/60 transition-colors focus-visible:outline-none"
         @click="close()"
       >
-        Fermer
+        {{ ui.common.close }}
       </button>
     </div>
   </div>

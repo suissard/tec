@@ -5,6 +5,8 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
+import { format, ui } from '@/utils/content';
+
 /** Visuel affiché dans le carrousel. */
 export interface CarouselItem {
   src: string;
@@ -23,7 +25,7 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   interval: 4000,
-  label: 'Carrousel',
+  label: () => ui.carousel.label,
 });
 
 const currentIndex = ref(0);
@@ -100,7 +102,7 @@ onBeforeUnmount(stopAutoPlay);
         <button
           type="button"
           class="absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-brand-dark/70 border border-brand-card-border text-gray-300 hover:text-white hover:border-brand-red transition-colors flex items-center justify-center"
-          :aria-label="`Élément précédent : ${label}`"
+          :aria-label="format(ui.carousel.previous, { label })"
           @click="previous"
         >
           ‹
@@ -108,7 +110,7 @@ onBeforeUnmount(stopAutoPlay);
         <button
           type="button"
           class="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-brand-dark/70 border border-brand-card-border text-gray-300 hover:text-white hover:border-brand-red transition-colors flex items-center justify-center"
-          :aria-label="`Élément suivant : ${label}`"
+          :aria-label="format(ui.carousel.next, { label })"
           @click="next"
         >
           ›
@@ -123,7 +125,7 @@ onBeforeUnmount(stopAutoPlay);
             class="h-2 w-2 rounded-full transition-colors"
             :class="index === currentIndex ? 'bg-brand-red' : 'bg-white/25 hover:bg-white/50'"
             :aria-selected="index === currentIndex"
-            :aria-label="'Afficher ' + (item.label ?? item.alt)"
+            :aria-label="format(ui.carousel.show, { label: item.label ?? item.alt })"
             @click="goTo(index)"
           ></button>
         </div>
@@ -131,7 +133,7 @@ onBeforeUnmount(stopAutoPlay);
     </div>
 
     <p class="mt-2 text-center text-xs text-gray-500" aria-live="polite">
-      {{ currentIndex + 1 }} / {{ items.length }}<span v-if="isPaused"> — défilement en pause</span>
+      {{ currentIndex + 1 }} / {{ items.length }}<span v-if="isPaused">&nbsp;{{ ui.carousel.paused }}</span>
     </p>
   </div>
 </template>

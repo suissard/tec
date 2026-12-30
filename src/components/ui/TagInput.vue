@@ -7,6 +7,8 @@
  */
 import { computed, nextTick, ref } from 'vue';
 
+import { format, ui } from '@/utils/content';
+
 interface Props {
   /** Tags sélectionnés (v-model) */
   modelValue: string[];
@@ -23,7 +25,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  placeholder: 'Ajouter un élément…',
+  placeholder: () => ui.tagInput.placeholder,
   suggestions: () => [],
   maxTags: 0,
   inputId: undefined,
@@ -145,7 +147,7 @@ function onBlur(): void {
           v-if="!readonly"
           type="button"
           class="text-brand-red-light hover:text-white transition-colors"
-          :aria-label="`Retirer ${tag}`"
+          :aria-label="format(ui.tagInput.remove, { tag })"
           @click.stop="removeTag(index)"
         >
           ✕
@@ -197,7 +199,7 @@ function onBlur(): void {
     </ul>
 
     <p v-if="maxTags > 0" class="mt-1 text-xs text-gray-500">
-      {{ tags.length }} / {{ maxTags }} maximum
+      {{ format(ui.tagInput.max, { count: tags.length, max: maxTags }) }}
     </p>
   </div>
 </template>

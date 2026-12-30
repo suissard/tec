@@ -19,7 +19,7 @@ import { useModal } from '@/composables/useModal';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
 import type { Association } from '@/types';
-import { pages } from '@/utils/content';
+import { content, pages, plural, ui } from '@/utils/content';
 
 /** Nombre d'associations affichées par page. */
 const PAGE_SIZE = 12;
@@ -65,7 +65,7 @@ const allGames = computed<string[]>(() => {
   dataStore.associations.forEach((association) => {
     parseGames(association.games).forEach((game) => unique.add(game));
   });
-  return [...unique].sort((a, b) => a.localeCompare(b, 'fr'));
+  return [...unique].sort((a, b) => a.localeCompare(b, content.site.locale));
 });
 
 /** Villes uniques déclarées par les associations (masqué si aucune). */
@@ -75,7 +75,7 @@ const allCities = computed<string[]>(() => {
     const city = association.city?.trim();
     if (city) unique.add(city);
   });
-  return [...unique].sort((a, b) => a.localeCompare(b, 'fr'));
+  return [...unique].sort((a, b) => a.localeCompare(b, content.site.locale));
 });
 
 /** Options du filtre « jeux » avec le nombre d'associations correspondantes. */
@@ -184,10 +184,10 @@ onMounted(async () => {
   try {
     await dataStore.loadAll();
     if (dataStore.error) {
-      appStore.showToast('Erreur chargement données', 'error');
+      appStore.showToast(ui.common.loadError, 'error');
     }
   } catch {
-    appStore.showToast('Erreur chargement données', 'error');
+    appStore.showToast(ui.common.loadError, 'error');
   } finally {
     appStore.setLoading(false);
   }
@@ -205,7 +205,7 @@ onMounted(async () => {
       <!-- Filtres (collants sur grand écran) -->
       <aside
         class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24 self-start"
-        aria-label="Filtres de l'annuaire"
+        :aria-label="ui.associations.filtersLabel"
       >
         <div class="glass-card rounded-2xl p-5 space-y-6">
           <SearchInput
@@ -220,7 +220,7 @@ onMounted(async () => {
             <CategoryFilter
               v-model:selected="selectedGames"
               :options="gameOptions"
-              legend="Filtrer par jeu"
+              :legend="ui.associations.filterByGame"
             />
             <p v-if="gameOptions.length === 0" class="text-xs text-gray-500">
               {{ texts.filters.gamesEmpty }}
@@ -232,7 +232,7 @@ onMounted(async () => {
             <CategoryFilter
               v-model:selected="selectedCities"
               :options="cityOptions"
-              legend="Filtrer par ville"
+              :legend="ui.associations.filterByCity"
             />
           </div>
 
@@ -240,7 +240,7 @@ onMounted(async () => {
             class="flex items-center justify-between gap-3 border-t border-brand-card-border pt-4"
           >
             <p class="text-xs text-gray-500" role="status" aria-live="polite">
-              {{ filtered.length }} résultat{{ filtered.length > 1 ? 's' : '' }}
+              {{ plural(filtered.length, ui.associations.resultsCount) }}
             </p>
             <BaseButton
               variant="ghost"
@@ -256,7 +256,7 @@ onMounted(async () => {
 
       <!-- Grille des associations -->
       <div class="lg:col-span-8 xl:col-span-9">
-        <h2 class="sr-only">Résultats de l'annuaire</h2>
+        <h2 class="sr-only">{{ ui.associations.resultsTitle }}</h2>
         <!-- État vide : aucun résultat -->
         <div v-if="filtered.length === 0" class="glass-card rounded-2xl p-10 text-center">
           <div
@@ -295,7 +295,7 @@ onMounted(async () => {
             <Pagination
               v-model="page"
               :total-pages="totalPages"
-              label="Pagination des associations"
+              :label="ui.associations.pagination"
             />
           </div>
         </template>

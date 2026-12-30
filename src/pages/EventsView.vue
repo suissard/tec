@@ -18,7 +18,7 @@ import RichText from '@/components/ui/RichText.vue';
 import { useModal } from '@/composables/useModal';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
-import { pages, splitHighlight } from '@/utils/content';
+import { format, pages, splitHighlight, ui } from '@/utils/content';
 import { groupBy } from '@/utils/helpers';
 import type { EventItem } from '@/types';
 
@@ -177,10 +177,10 @@ onMounted(async () => {
   try {
     await dataStore.loadAll();
     if (dataStore.error) {
-      appStore.showToast('Erreur chargement données', 'error');
+      appStore.showToast(ui.common.loadError, 'error');
     }
   } catch {
-    appStore.showToast('Erreur chargement données', 'error');
+    appStore.showToast(ui.common.loadError, 'error');
   } finally {
     appStore.setLoading(false);
   }
@@ -195,7 +195,7 @@ onMounted(async () => {
     </header>
 
     <!-- Onglets -->
-    <div class="flex flex-wrap justify-center gap-2" role="group" aria-label="Filtrer les événements par période">
+    <div class="flex flex-wrap justify-center gap-2" role="group" :aria-label="ui.events.tabsLabel">
       <button
         v-for="tab in TABS"
         :key="tab.id"
@@ -234,8 +234,12 @@ onMounted(async () => {
         <p class="text-xs text-gray-500" role="status" aria-live="polite">
           {{
             activeTab === 'byCategory'
-              ? `${baseFiltered.length} événement(s)`
-              : `${currentList.length} événement(s) — page ${page} sur ${totalPages}`
+              ? format(ui.events.count, { count: baseFiltered.length })
+              : format(ui.events.countWithPage, {
+                  count: currentList.length,
+                  page,
+                  total: totalPages,
+                })
           }}
         </p>
         <BaseButton variant="ghost" size="sm" :disabled="!hasActiveFilters" @click="resetFilters()">
@@ -271,7 +275,7 @@ onMounted(async () => {
     <!-- Onglets À venir / Passés -->
     <div v-else-if="activeTab !== 'byCategory'" class="mt-8">
       <h2 class="sr-only">
-        {{ activeTab === 'past' ? 'Événements passés' : 'Événements à venir' }}
+        {{ activeTab === 'past' ? ui.events.pastTitle : ui.events.upcomingTitle }}
       </h2>
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <EventCard
@@ -283,13 +287,13 @@ onMounted(async () => {
         />
       </div>
       <div class="mt-8">
-        <Pagination v-model="page" :total-pages="totalPages" label="Pagination des événements" />
+        <Pagination v-model="page" :total-pages="totalPages" :label="ui.events.pagination" />
       </div>
     </div>
 
     <!-- Onglet Par catégorie -->
     <div v-else class="mt-8">
-      <h2 class="sr-only">Événements par catégorie</h2>
+      <h2 class="sr-only">{{ ui.events.byCategoryTitle }}</h2>
 
       <div v-if="baseFiltered.length === 0" class="glass-card rounded-2xl p-10 text-center">
         <div

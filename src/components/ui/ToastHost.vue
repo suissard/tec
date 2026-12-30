@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 
 import { useAppStore } from '@/stores/app';
+import { format, ui } from '@/utils/content';
 import type { ToastType } from '@/types';
 
 const appStore = useAppStore();
@@ -23,7 +24,7 @@ function borderClass(type: ToastType): string {
 
 /** Texte alternatif du bouton de fermeture d'un toast. */
 function dismissLabel(message: string): string {
-  return `Fermer la notification : ${message}`;
+  return format(ui.common.dismissNotification, { message });
 }
 
 const hasToasts = computed(() => appStore.toasts.length > 0);
@@ -33,7 +34,7 @@ const hasToasts = computed(() => appStore.toasts.length > 0);
   <div
     v-if="hasToasts"
     class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 items-end"
-    aria-label="Notifications"
+    :aria-label="ui.common.notifications"
   >
     <Transition v-for="toast in appStore.toasts" :key="toast.id" name="slide-fade">
       <div

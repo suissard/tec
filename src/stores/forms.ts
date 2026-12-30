@@ -2,6 +2,7 @@ import { reactive } from 'vue';
 import { defineStore } from 'pinia';
 
 import { STORAGE_KEYS } from '@/utils/constants';
+import { format, forms } from '@/utils/content';
 import {
   adhesionAssoSchema,
   adhesionIndivSchema,
@@ -67,33 +68,24 @@ const EMPTY_ADHESION_ASSO: AdhesionAssoData = {
   acceptCgu: false,
 };
 
-/** Domaines d'intérêt d'un bénévole (checkboxes de l'étape « Motivations »). */
-export const VOLUNTEER_INTERESTS = [
-  'Événementiel',
-  'Communication',
-  'Technique',
-  'Encadrement',
-  'Logistique',
-] as const;
-
 /** Créneaux de disponibilité d'un bénévole. */
 export const VOLUNTEER_AVAILABILITIES = [
-  { id: 'jour', label: 'Journée' },
-  { id: 'soir', label: 'Soirée' },
-  { id: 'weekend', label: 'Week-end' },
+  { id: 'jour', label: forms.volunteer.availability.options.jour },
+  { id: 'soir', label: forms.volunteer.availability.options.soir },
+  { id: 'weekend', label: forms.volunteer.availability.options.weekend },
 ] as const;
 
 /** Montants de cotisation proposés à l'adhésion individuelle. */
 export const CONTRIBUTION_OPTIONS = [
-  { value: '1', label: '1 € / an — Membre individuel (bénévole)' },
-  { value: '5', label: '5 € / an — Membre sympathisant' },
+  { value: '1', label: forms.adhesion.contribution.options[1] },
+  { value: '5', label: forms.adhesion.contribution.options[5] },
 ] as const;
 
 /** Moyens de paiement (stub — aucun paiement en ligne). */
 export const PAYMENT_OPTIONS = [
-  { value: 'cb', label: 'Carte bancaire' },
-  { value: 'cheque', label: 'Chèque' },
-  { value: 'virement', label: 'Virement' },
+  { value: 'cb', label: forms.adhesion.paymentMethod.options.cb },
+  { value: 'cheque', label: forms.adhesion.paymentMethod.options.cheque },
+  { value: 'virement', label: forms.adhesion.paymentMethod.options.virement },
 ] as const;
 
 function createState(): FormSubmissionState {
@@ -114,7 +106,7 @@ function firstError(errors: Record<string, string>): string | null {
 /** Convertit les erreurs Zod en message utilisateur lisible. */
 function validationError(errors: Record<string, string>): string {
   const first = firstError(errors);
-  return first ? `Formulaire incomplet : ${first}` : 'Formulaire invalide.';
+  return first ? format(forms.messages.incomplete, { message: first }) : forms.messages.invalid;
 }
 
 /**
@@ -132,7 +124,7 @@ function persistToStorage<T>(key: string, payload: T): void {
     entries.push({ ...payload, submittedAt: new Date().toISOString() });
     window.localStorage.setItem(key, JSON.stringify(entries));
   } catch {
-    throw new Error('Impossible d’enregistrer votre demande (stockage local indisponible).');
+    throw new Error(forms.messages.storageUnavailable);
   }
 }
 
@@ -176,8 +168,7 @@ export const useFormStore = defineStore('forms', () => {
       !contact.message.trim()
     ) {
       contactState.submitting = false;
-      contactState.error =
-        'Merci de renseigner votre nom, un sujet, un email valide et un message.';
+      contactState.error = forms.contact.incomplete;
       return false;
     }
 
@@ -187,7 +178,7 @@ export const useFormStore = defineStore('forms', () => {
       contactState.success = true;
       return true;
     } catch (error) {
-      contactState.error = error instanceof Error ? error.message : 'Envoi impossible.';
+      contactState.error = error instanceof Error ? error.message : forms.messages.sendFailed;
       return false;
     } finally {
       contactState.submitting = false;
@@ -226,7 +217,7 @@ export const useFormStore = defineStore('forms', () => {
       volunteerState.success = true;
       return true;
     } catch (error) {
-      volunteerState.error = error instanceof Error ? error.message : 'Envoi impossible.';
+      volunteerState.error = error instanceof Error ? error.message : forms.messages.sendFailed;
       return false;
     } finally {
       volunteerState.submitting = false;
@@ -265,7 +256,7 @@ export const useFormStore = defineStore('forms', () => {
       adhesionState.success = true;
       return true;
     } catch (error) {
-      adhesionState.error = error instanceof Error ? error.message : 'Envoi impossible.';
+      adhesionState.error = error instanceof Error ? error.message : forms.messages.sendFailed;
       return false;
     } finally {
       adhesionState.submitting = false;

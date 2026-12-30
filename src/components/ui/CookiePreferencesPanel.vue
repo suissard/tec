@@ -6,9 +6,11 @@
 import { ref } from 'vue';
 
 import BaseButton from '@/components/ui/BaseButton.vue';
+import RichText from '@/components/ui/RichText.vue';
 import { useCookieConsent } from '@/composables/useCookieConsent';
 import { useModal } from '@/composables/useModal';
 import { useAppStore } from '@/stores/app';
+import { ui } from '@/utils/content';
 
 const appStore = useAppStore();
 const { status, accept, decline } = useCookieConsent();
@@ -19,22 +21,22 @@ const analyticsEnabled = ref(status.value === 'granted');
 function acceptAll(): void {
   accept();
   close();
-  appStore.showToast('Tous les cookies sont acceptés.', 'success');
+  appStore.showToast(ui.cookies.acceptedToast, 'success');
 }
 
 function declineAll(): void {
   decline();
   close();
-  appStore.showToast('Cookies optionnels refusés.', 'info');
+  appStore.showToast(ui.cookies.declinedToast, 'info');
 }
 
 function savePreferences(): void {
   if (analyticsEnabled.value) {
     accept();
-    appStore.showToast('Préférences enregistrées : mesure d’audience acceptée.', 'success');
+    appStore.showToast(ui.cookies.savedGrantedToast, 'success');
   } else {
     decline();
-    appStore.showToast('Préférences enregistrées : mesure d’audience refusée.', 'info');
+    appStore.showToast(ui.cookies.savedDeniedToast, 'info');
   }
   close();
 }
@@ -43,28 +45,27 @@ function savePreferences(): void {
 <template>
   <div class="space-y-4">
     <p class="text-sm text-gray-300">
-      Choisissez les cookies autorisés sur ce site. Les cookies techniques nécessaires au
-      fonctionnement restent toujours actifs.
+      {{ ui.cookies.intro }}
     </p>
 
     <ul class="space-y-3">
       <li class="flex items-start justify-between gap-4 rounded-xl border border-white/10 p-3">
         <div>
-          <p class="text-sm font-medium text-white">Cookies techniques</p>
+          <p class="text-sm font-medium text-white">{{ ui.cookies.technicalTitle }}</p>
           <p class="text-xs text-gray-400">
-            Mémorisation de vos préférences de navigation (obligatoire).
+            {{ ui.cookies.technicalText }}
           </p>
         </div>
-        <span class="text-xs text-gray-500 uppercase shrink-0">Requis</span>
+        <span class="text-xs text-gray-500 uppercase shrink-0">{{ ui.cookies.required }}</span>
       </li>
 
       <li class="flex items-start justify-between gap-4 rounded-xl border border-white/10 p-3">
         <div>
           <label for="cookie-analytics" class="text-sm font-medium text-white cursor-pointer"
-            >Mesure d'audience (PostHog)</label
+            >{{ ui.cookies.analyticsTitle }}</label
           >
           <p class="text-xs text-gray-400">
-            Statistiques anonymes pour améliorer le site. Aucune revente de données.
+            {{ ui.cookies.analyticsText }}
           </p>
         </div>
         <input
@@ -77,18 +78,13 @@ function savePreferences(): void {
     </ul>
 
     <p class="text-xs text-gray-500">
-      Consultez le détail dans nos
-      <RouterLink
-        to="/mentions-legales#cookies"
-        class="underline underline-offset-4 hover:text-brand-red-light transition-colors"
-        >mentions légales</RouterLink
-      >.
+      <RichText :text="ui.cookies.details" />
     </p>
 
     <div class="flex flex-wrap gap-3 pt-2 border-t border-white/10">
-      <BaseButton variant="primary" size="sm" @click="acceptAll">Tout accepter</BaseButton>
-      <BaseButton variant="outline" size="sm" @click="declineAll">Tout refuser</BaseButton>
-      <BaseButton variant="ghost" size="sm" @click="savePreferences">Enregistrer</BaseButton>
+      <BaseButton variant="primary" size="sm" @click="acceptAll">{{ ui.cookies.acceptAll }}</BaseButton>
+      <BaseButton variant="outline" size="sm" @click="declineAll">{{ ui.cookies.declineAll }}</BaseButton>
+      <BaseButton variant="ghost" size="sm" @click="savePreferences">{{ ui.cookies.save }}</BaseButton>
     </div>
   </div>
 </template>

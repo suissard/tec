@@ -10,7 +10,7 @@ import HeroSection from '@/components/HeroSection.vue';
 import Accordion, { type AccordionItem } from '@/components/ui/Accordion.vue';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
-import { pages } from '@/utils/content';
+import { pages, ui } from '@/utils/content';
 
 const dataStore = useDataStore();
 const appStore = useAppStore();
@@ -26,10 +26,10 @@ onMounted(async () => {
   try {
     await dataStore.loadAll();
     if (dataStore.error) {
-      appStore.showToast('Erreur chargement données', 'error');
+      appStore.showToast(ui.common.loadError, 'error');
     }
   } catch {
-    appStore.showToast('Erreur chargement données', 'error');
+    appStore.showToast(ui.common.loadError, 'error');
   } finally {
     appStore.setLoading(false);
   }

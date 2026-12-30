@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 
+import { content, format, ui } from '@/utils/content';
 import { resolveEventStatus } from '@/utils/helpers';
 import type { EventItem, EventStatus } from '@/types';
 
@@ -16,19 +17,20 @@ interface Props {
 const props = defineProps<Props>();
 const emit = defineEmits<{ open: [] }>();
 
-const MONTHS = ['JAN', 'FÉV', 'MAR', 'AVR', 'MAI', 'JUIN', 'JUIL', 'AOÛT', 'SEPT', 'OCT', 'NOV', 'DÉC'];
-
 const status = computed<EventStatus>(() => resolveEventStatus(props.event));
-const STATUS_LABEL: Partial<Record<EventStatus, string>> = {
-  full: 'Complet',
-  cancelled: 'Annulé',
-  past: 'Terminé',
-};
+/** Badge de statut (aucun pour un événement ouvert). */
+const statusLabel = computed(() =>
+  status.value === 'open' ? '' : ui.events.status[status.value]
+);
 
 const day = computed(() => props.event.date.slice(8, 10));
-const month = computed(() => MONTHS[Number(props.event.date.slice(5, 7)) - 1] ?? '');
+const month = computed(() => ui.events.months[Number(props.event.date.slice(5, 7)) - 1] ?? '');
 const longDate = computed(() =>
-  new Date(props.event.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+  new Date(props.event.date).toLocaleDateString(content.site.locale, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
 );
 </script>
 
@@ -40,7 +42,7 @@ const longDate = computed(() =>
         <span class="text-2xl leading-none">{{ day }}</span>
         <span class="text-xs">{{ month }}</span>
       </div>
-      <span v-if="STATUS_LABEL[status]" class="event-card__status">{{ STATUS_LABEL[status] }}</span>
+      <span v-if="statusLabel" class="event-card__status">{{ statusLabel }}</span>
     </div>
     <div class="p-4">
       <h3 class="font-bebas text-2xl text-[#141414] truncate" :title="event.title">{{ event.title }}</h3>
@@ -51,11 +53,11 @@ const longDate = computed(() =>
         </span>
         <span class="inline-flex items-center gap-1.5">
           <svg class="h-4 w-4 text-brand-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg>
-          {{ event.location ?? 'Toulouse' }}
+          {{ event.location ?? ui.events.defaultCity }}
         </span>
       </div>
-      <button type="button" class="btn-red btn-sm mt-4" :aria-label="`Voir l'événement ${event.title}`" @click="emit('open')">
-        Voir l’événement
+      <button type="button" class="btn-red btn-sm mt-4" :aria-label="format(ui.events.viewOf, { title: event.title })" @click="emit('open')">
+        {{ ui.events.view }}
       </button>
     </div>
   </article>

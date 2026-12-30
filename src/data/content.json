@@ -1,6 +1,8 @@
 {
   "site": {
+    "locale": "fr-FR",
     "name": "Toulouse Esport Connect",
+    "homeDocumentTitle": "Toulouse Esport Connect – Le réseau des associations esport toulousaines",
     "defaultDescription": "Toulouse Esport Connect fédère et accompagne les associations, joueurs, créateurs et acteurs locaux pour développer l'écosystème de l'esport dans la Ville Rose.",
     "socials": [
       { "icon": "x", "url": "https://x.com/toulouseec__", "label": "Suivre TEC sur X" },
@@ -64,6 +66,338 @@
       "customize": "Personnaliser",
       "decline": "Refuser",
       "accept": "Tout accepter"
+    }
+  },
+
+  "ui": {
+    "common": {
+      "close": "Fermer",
+      "menuTitle": "TEC",
+      "homeLink": "Toulouse Esport Connect — Accueil",
+      "logoAlt": "Toulouse Esport Connect",
+      "skipLink": "Aller au contenu principal",
+      "loadError": "Erreur chargement données",
+      "dialog": "Fenêtre de dialogue",
+      "notifications": "Notifications",
+      "dismissNotification": "Fermer la notification : {message}",
+      "documentTitle": "{title} | TEC"
+    },
+    "header": {
+      "mainNav": "Navigation principale",
+      "mobileNav": "Navigation mobile",
+      "mobileMenu": "Menu de navigation",
+      "openMenu": "Ouvrir le menu",
+      "closeMenu": "Fermer le menu"
+    },
+    "footer": { "quickLinksNav": "Liens rapides" },
+    "stats": { "band": "Chiffres clés", "network": "Chiffres clés du réseau" },
+    "cookies": {
+      "bannerLabel": "Consentement cookies",
+      "title": "Préférences cookies",
+      "intro": "Choisissez les cookies autorisés sur ce site. Les cookies techniques nécessaires au fonctionnement restent toujours actifs.",
+      "technicalTitle": "Cookies techniques",
+      "technicalText": "Mémorisation de vos préférences de navigation (obligatoire).",
+      "required": "Requis",
+      "analyticsTitle": "Mesure d'audience (PostHog)",
+      "analyticsText": "Statistiques anonymes pour améliorer le site. Aucune revente de données.",
+      "details": "Consultez le détail dans nos [mentions légales](/mentions-legales#cookies).",
+      "acceptAll": "Tout accepter",
+      "declineAll": "Tout refuser",
+      "save": "Enregistrer",
+      "acceptedToast": "Tous les cookies sont acceptés.",
+      "declinedToast": "Cookies optionnels refusés.",
+      "savedGrantedToast": "Préférences enregistrées : mesure d’audience acceptée.",
+      "savedDeniedToast": "Préférences enregistrées : mesure d’audience refusée."
+    },
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Page précédente (page {page})",
+      "page": "Page {page}",
+      "next": "Page suivante (page {page})"
+    },
+    "search": { "label": "Rechercher", "placeholder": "Rechercher…", "clear": "Effacer la recherche : {query}" },
+    "carousel": {
+      "label": "Carrousel",
+      "previous": "Élément précédent : {label}",
+      "next": "Élément suivant : {label}",
+      "show": "Afficher {label}",
+      "paused": "— défilement en pause"
+    },
+    "stepper": {
+      "label": "Progression du formulaire",
+      "step": "Étape {step} : {label}",
+      "progress": "Étape {step} sur {total} : {label}"
+    },
+    "tagInput": {
+      "placeholder": "Ajouter un élément…",
+      "remove": "Retirer {tag}",
+      "max": "{count} / {max} maximum"
+    },
+    "fileInput": {
+      "browse": "Parcourir…",
+      "dropLabel": "{label} — glissez un fichier ou appuyez sur Entrée pour parcourir",
+      "previewAlt": "Aperçu du fichier sélectionné",
+      "dropHint": "ou glissez-déposez le fichier ici",
+      "remove": "Retirer le fichier"
+    },
+    "about": { "portraitAlt": "Portrait de {name}", "partnersCarousel": "Logos des partenaires" },
+    "home": { "discoverAssociation": "Découvrir {name}" },
+    "legal": { "summaryNav": "Sommaire des mentions légales" },
+    "associations": {
+      "logoAlt": "Logo de {name}",
+      "games": "Jeux pratiqués",
+      "viewDetails": "Voir la fiche",
+      "viewDetailsOf": "Voir la fiche détaillée de {name}",
+      "presentation": "Présentation",
+      "links": "Liens utiles",
+      "website": "Site web",
+      "websiteOf": "Site web de {name} (nouvel onglet)",
+      "discord": "Discord",
+      "discordOf": "Serveur Discord de {name} (nouvel onglet)",
+      "email": "Email",
+      "emailTo": "Envoyer un email à {name}",
+      "join": "Adhérer au réseau",
+      "filtersLabel": "Filtres de l'annuaire",
+      "filterByGame": "Filtrer par jeu",
+      "filterByCity": "Filtrer par ville",
+      "resultsCount": { "one": "{count} résultat", "other": "{count} résultats" },
+      "resultsTitle": "Résultats de l'annuaire",
+      "pagination": "Pagination des associations"
+    },
+    "events": {
+      "months": ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"],
+      "status": { "open": "Inscriptions ouvertes", "full": "Complet", "cancelled": "Annulé", "past": "Terminé" },
+      "view": "Voir l’événement",
+      "viewOf": "Voir l'événement {title}",
+      "defaultCity": "Toulouse",
+      "defaultLocation": "Toulouse et alentours",
+      "imageAlt": "Visuel : {title}",
+      "period": "Du {start} au {end}",
+      "durationDays": { "one": "{count} jour", "other": "{count} jours" },
+      "date": "Date",
+      "duration": "Durée : {duration}",
+      "location": "Lieu",
+      "organizer": "Organisateur",
+      "seats": "Places",
+      "registered": "{current} / {max} inscrits",
+      "seatsLeft": "{count} place(s) restante(s)",
+      "noSeats": "Plus de places",
+      "unlimitedSeats": "Jauge non limitée",
+      "descriptionLabel": "Description de l’événement",
+      "programTitle": "Au programme",
+      "register": "S’inscrire",
+      "registerTo": "S’inscrire à {title} (nouvel onglet)",
+      "askInfo": "Demander des infos",
+      "tabsLabel": "Filtrer les événements par période",
+      "count": "{count} événement(s)",
+      "countWithPage": "{count} événement(s) — page {page} sur {total}",
+      "pastTitle": "Événements passés",
+      "upcomingTitle": "Événements à venir",
+      "byCategoryTitle": "Événements par catégorie",
+      "pagination": "Pagination des événements"
+    },
+    "news": {
+      "imageAlt": "Illustration : {title}",
+      "read": "Lire l’actualité : {title}",
+      "author": "Auteur :",
+      "readTime": "{minutes} min de lecture",
+      "readMore": "Lire la suite",
+      "readMoreArrow": "Lire la suite →",
+      "readMoreOf": "Lire la suite de : {title}",
+      "contentLabel": "Contenu de l’article",
+      "shareLabel": "Partager cet article",
+      "share": "Partager",
+      "shareX": "𝕏 Twitter",
+      "shareFacebook": "Facebook",
+      "shareLinkedin": "LinkedIn",
+      "shareOn": "Partager « {title} » sur {network} (nouvel onglet)",
+      "copyLink": "Copier le lien",
+      "copyLinkOf": "Copier le lien de l’article « {title} »",
+      "linkCopied": "Lien copié dans le presse-papier !",
+      "copyFailed": "Impossible de copier le lien (presse-papier indisponible).",
+      "allTitle": "Toutes les actualités",
+      "pagination": "Pagination des actualités",
+      "sidebarLabel": "Filtres et archives",
+      "filterByCategory": "Filtrer par catégorie"
+    }
+  },
+
+  "forms": {
+    "messages": {
+      "incomplete": "Formulaire incomplet : {message}",
+      "incompleteDefault": "vérifiez vos informations.",
+      "invalid": "Formulaire invalide.",
+      "sendFailed": "Envoi impossible.",
+      "sendFailedRetry": "Envoi impossible. Réessayez plus tard.",
+      "storageUnavailable": "Impossible d’enregistrer votre demande (stockage local indisponible)."
+    },
+    "fields": {
+      "firstName": { "label": "Prénom" },
+      "lastName": { "label": "Nom" },
+      "email": { "label": "Adresse email" },
+      "phone": { "label": "Téléphone", "hint": "Format : 06 12 34 56 78 (facultatif)" },
+      "address": { "label": "Adresse postale" },
+      "birthDate": { "label": "Date de naissance", "hint": "Facultatif (AAAA-MM-JJ)" }
+    },
+    "terms": {
+      "label": "J’accepte les conditions d’utilisation et la politique de confidentialité",
+      "details": "Consultez les [conditions d’utilisation](/mentions-legales#cgu)."
+    },
+    "contact": {
+      "formLabel": "Formulaire de contact",
+      "name": { "label": "Votre nom", "placeholder": "Jean Dupont", "error": "Merci d’indiquer votre nom." },
+      "email": {
+        "label": "Adresse email",
+        "placeholder": "jean.dupont@email.fr",
+        "error": "Merci d’indiquer votre adresse email.",
+        "invalid": "L’adresse email doit contenir « @ »."
+      },
+      "subject": {
+        "label": "Sujet",
+        "placeholder": "Partenariat, question, adhésion…",
+        "error": "Merci d’indiquer un sujet."
+      },
+      "message": {
+        "label": "Message",
+        "placeholder": "Parlez-nous de votre projet…",
+        "error": "Merci de rédiger un message."
+      },
+      "submit": "Envoyer le message",
+      "fixErrors": "Merci de corriger les champs signalés.",
+      "incomplete": "Merci de renseigner votre nom, un sujet, un email valide et un message.",
+      "sendFailed": "Envoi impossible pour le moment. Réessayez plus tard.",
+      "success": "Message envoyé ! Nous vous répondrons au plus vite.",
+      "successToast": "Message envoyé !"
+    },
+    "volunteer": {
+      "formLabel": "Formulaire de candidature bénévole",
+      "stepTitle": "Étape {step} — {label}",
+      "city": { "label": "Ville" },
+      "interests": {
+        "label": "Domaines d’intérêt",
+        "placeholder": "Événementiel, communication… (Entrée pour ajouter)",
+        "hint": "Suggestions : événementiel, communication, technique, encadrement, logistique.",
+        "options": ["Événementiel", "Communication", "Technique", "Encadrement", "Logistique"]
+      },
+      "availability": {
+        "label": "Disponibilités",
+        "options": { "jour": "Journée", "soir": "Soirée", "weekend": "Week-end" }
+      },
+      "motivations": {
+        "label": "Vos motivations",
+        "placeholder": "Ce qui vous donne envie de vous engager…",
+        "hint": "Facultatif — quelques lignes suffisent."
+      },
+      "skills": {
+        "label": "Compétences",
+        "placeholder": "Montage vidéo, régie, réseaux sociaux… (Entrée pour ajouter)",
+        "hint": "Saisie libre : ajoutez chaque compétence puis appuyez sur Entrée."
+      },
+      "languages": {
+        "label": "Langues parlées",
+        "hint": "Facultatif — la langue principale suffit.",
+        "unspecified": "Non précisé",
+        "options": ["Français", "Anglais", "Espagnol", "Allemand", "Italien", "Portugais", "Occitan"]
+      },
+      "drivingLicence": { "label": "Permis de conduire" },
+      "vehicle": { "label": "Véhicule personnel" },
+      "pastExperience": {
+        "label": "Expérience précédente",
+        "placeholder": "Bénévolat, événements, vie associative…",
+        "hint": "Facultatif."
+      },
+      "recap": {
+        "email": "Email",
+        "motivations": "Motivations",
+        "languages": "Langues",
+        "pastExperience": "Expérience",
+        "yes": "Oui",
+        "empty": "Aucune information renseignée pour le moment — revenez aux étapes précédentes."
+      },
+      "previous": "Précédent",
+      "next": "Suivant",
+      "completeRequired": "Complétez les champs requis pour continuer.",
+      "submit": "Envoyer ma candidature",
+      "successToast": "Candidature envoyée ! Nous vous recontacterons sous 48 h."
+    },
+    "adhesion": {
+      "tabsLabel": "Type d’adhésion",
+      "formLabel": "Formulaire d’adhésion",
+      "successToast": "Adhésion envoyée ! Le bureau vous recontacte sous 48 h.",
+      "contribution": {
+        "label": "Formule d’adhésion",
+        "hint": "1 € : droits bénévoles et accès au staff — 5 € : soutien sans engagement bénévole.",
+        "options": { "1": "1 € / an — Membre individuel (bénévole)", "5": "5 € / an — Membre sympathisant" }
+      },
+      "paymentMethod": {
+        "label": "Moyen de paiement",
+        "options": { "cb": "Carte bancaire", "cheque": "Chèque", "virement": "Virement" }
+      },
+      "structureName": { "label": "Nom de la structure" },
+      "siret": { "label": "SIRET", "hint": "14 chiffres, sans espaces." },
+      "repFirstName": { "label": "Prénom du représentant" },
+      "repLastName": { "label": "Nom du représentant" },
+      "repEmail": { "label": "Email du représentant" },
+      "description": {
+        "label": "Description de la structure",
+        "placeholder": "Activités, valeurs, historique…",
+        "hint": "20 caractères minimum."
+      },
+      "website": {
+        "label": "Site web",
+        "placeholder": "https://…",
+        "hint": "Facultatif — doit commencer par http(s)://."
+      },
+      "discord": {
+        "label": "Lien Discord",
+        "placeholder": "https://discord.gg/…",
+        "hint": "Facultatif — lien d’invitation public."
+      },
+      "games": {
+        "label": "Jeux pratiqués",
+        "placeholder": "League of Legends, Valorant… (Entrée pour ajouter)",
+        "hint": "Saisie libre avec suggestions issues des associations du réseau."
+      },
+      "membersCount": {
+        "label": "Nombre d’adhérents",
+        "placeholder": "Ex. : 25",
+        "hint": "Facultatif — estimation approximative."
+      },
+      "logo": {
+        "label": "Logo de la structure",
+        "hint": "Facultatif — PNG ou JPG, aperçu affiché à la sélection."
+      }
+    },
+    "validation": {
+      "required": "{label} est requis.",
+      "minLength": "{label} doit contenir au moins {min} caractère(s).",
+      "invalid": "{label} invalide.",
+      "date": "{label} doit être une date valide (AAAA-MM-JJ).",
+      "subjects": {
+        "firstName": "Le prénom",
+        "lastName": "Le nom",
+        "email": "Adresse email",
+        "birthDate": "La date de naissance",
+        "city": "La ville",
+        "address": "L’adresse",
+        "structureName": "Le nom de la structure",
+        "repFirstName": "Le prénom du représentant",
+        "repLastName": "Le nom du représentant",
+        "repEmail": "L’email du représentant",
+        "description": "La description"
+      },
+      "interests": "Sélectionnez au moins un domaine d’intérêt.",
+      "availability": "Indiquez au moins un créneau de disponibilité.",
+      "terms": "Vous devez accepter les conditions d’utilisation.",
+      "contribution": "Choisissez une formule d’adhésion.",
+      "paymentMethod": "Choisissez un moyen de paiement.",
+      "siretRequired": "Le SIRET est requis.",
+      "siretFormat": "Le SIRET doit contenir exactement 14 chiffres.",
+      "website": "Le site web doit commencer par http(s)://.",
+      "games": "Indiquez au moins un jeu pratiqué.",
+      "membersCount": "Indiquez le nombre d’adhérents.",
+      "membersCountInteger": "Le nombre d’adhérents doit être entier.",
+      "membersCountMin": "Le nombre d’adhérents doit être supérieur à 0."
     }
   },
 

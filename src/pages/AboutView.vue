@@ -12,7 +12,7 @@ import StatsCounter, { type StatItem } from '@/components/StatsCounter.vue';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
 import { LOGO_PLACEHOLDER, STORAGE_KEYS } from '@/utils/constants';
-import { pages } from '@/utils/content';
+import { format, pages, ui } from '@/utils/content';
 import { publicUrl } from '@/utils/paths';
 
 /** Textes de la page (`pages.about` de `content.json`) : équipe, partenaires, jalons… */
@@ -71,10 +71,10 @@ onMounted(async () => {
   try {
     await dataStore.loadAll();
     if (dataStore.error) {
-      appStore.showToast('Erreur chargement données', 'error');
+      appStore.showToast(ui.common.loadError, 'error');
     }
   } catch {
-    appStore.showToast('Erreur chargement données', 'error');
+    appStore.showToast(ui.common.loadError, 'error');
   } finally {
     appStore.setLoading(false);
   }
@@ -115,7 +115,7 @@ onMounted(async () => {
         >
           <img
             :src="publicUrl(member.photo)"
-            :alt="`Portrait de ${member.name}`"
+            :alt="format(ui.about.portraitAlt, { name: member.name })"
             loading="lazy"
             class="mx-auto h-28 w-28 rounded-full bg-white/5 object-cover"
             @error="onPhotoError"
@@ -140,7 +140,7 @@ onMounted(async () => {
           {{ texts.partners.title }}
         </h2>
         <div class="mt-6">
-          <ImageCarousel :items="PARTNERS" label="Logos des partenaires" />
+          <ImageCarousel :items="PARTNERS" :label="ui.about.partnersCarousel" />
         </div>
       </div>
     </section>

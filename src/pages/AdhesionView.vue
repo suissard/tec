@@ -19,12 +19,13 @@ import BaseInput from '@/components/ui/BaseInput.vue';
 import BaseRadioGroup, { type RadioOption } from '@/components/ui/BaseRadioGroup.vue';
 import BaseSelect, { type SelectOption } from '@/components/ui/BaseSelect.vue';
 import BaseTextarea from '@/components/ui/BaseTextarea.vue';
+import RichText from '@/components/ui/RichText.vue';
 import TagInput from '@/components/ui/TagInput.vue';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
 import { CONTRIBUTION_OPTIONS, PAYMENT_OPTIONS, useFormStore } from '@/stores/forms';
 import type { AdhesionAssoData, AdhesionIndivData, AdhesionKind, PaymentMethod } from '@/types';
-import { pages } from '@/utils/content';
+import { content, format, forms, pages, ui } from '@/utils/content';
 import { toLink } from '@/utils/navigation';
 import { adhesionAssoSchema, adhesionIndivSchema, validateForm } from '@/utils/validation';
 
@@ -52,6 +53,10 @@ const texts = pages.adhesion;
 const introPrimary = toLink(texts.intro.primaryButton);
 const introSecondary = toLink(texts.intro.secondaryButton);
 const successButton = toLink(texts.success.button);
+
+/** Textes du formulaire (`forms` de `content.json`). */
+const labels = forms.adhesion;
+const fields = forms.fields;
 
 /** Onglets accessible (aria-controls / aria-labelledby croisés). */
 const KIND_TABS: KindTab[] = [
@@ -158,7 +163,7 @@ const gameSuggestions = computed<string[]>(() => {
       games.add(game);
     }
   }
-  return [...games].sort((a, b) => a.localeCompare(b, 'fr'));
+  return [...games].sort((a, b) => a.localeCompare(b, content.site.locale));
 });
 
 /* ------------------------------------------------- préremplissage ?asso=… */
@@ -234,7 +239,9 @@ async function submit(): Promise<void> {
     errors.value = result.errors;
     const [firstMessage] = Object.values(result.errors);
     appStore.showToast(
-      `Formulaire incomplet : ${firstMessage ?? 'vérifiez vos informations.'}`,
+      format(forms.messages.incomplete, {
+        message: firstMessage ?? forms.messages.incompleteDefault,
+      }),
       'error'
     );
     focusFirstError();
@@ -244,7 +251,7 @@ async function submit(): Promise<void> {
   const sent = await formStore.submitAdhesion(payload, kind.value);
   if (!sent) {
     appStore.showToast(
-      formStore.adhesionState.error ?? 'Envoi impossible. Réessayez plus tard.',
+      formStore.adhesionState.error ?? forms.messages.sendFailedRetry,
       'error'
     );
     return;
@@ -254,7 +261,7 @@ async function submit(): Promise<void> {
   errors.value = {};
   formData.value = createDefault(kind.value);
   logoFile.value = null;
-  appStore.showToast('Adhésion envoyée ! Le bureau vous recontacte sous 48 h.', 'success');
+  appStore.showToast(labels.successToast, 'success');
 }
 
 onMounted(async () => {
@@ -262,10 +269,10 @@ onMounted(async () => {
   try {
     await dataStore.loadAll();
     if (dataStore.error) {
-      appStore.showToast('Erreur chargement données', 'error');
+      appStore.showToast(ui.common.loadError, 'error');
     }
   } catch {
-    appStore.showToast('Erreur chargement données', 'error');
+    appStore.showToast(ui.common.loadError, 'error');
   } finally {
     appStore.setLoading(false);
   }
@@ -338,7 +345,7 @@ onMounted(async () => {
           <!-- Onglets -->
           <div
             role="tablist"
-            aria-label="Type d’adhésion"
+            :aria-label="labels.tabsLabel"
             class="flex flex-wrap gap-2 border-b border-brand-card-border"
           >
             <button
@@ -364,7 +371,7 @@ onMounted(async () => {
           <form
             class="mt-8"
             novalidate
-            aria-label="Formulaire d’adhésion"
+            :aria-label="labels.formLabel"
             @submit.prevent="submit()"
           >
             <!-- Onglet Particulier -->
@@ -380,7 +387,7 @@ onMounted(async () => {
               <div class="grid gap-5 sm:grid-cols-2">
                 <BaseInput
                   v-model="indivForm.firstName"
-                  label="Prénom"
+                  :label="fields.firstName.label"
                   name="firstName"
                   autocomplete="given-name"
                   required
@@ -388,7 +395,7 @@ onMounted(async () => {
                 />
                 <BaseInput
                   v-model="indivForm.lastName"
-                  label="Nom"
+                  :label="fields.lastName.label"
                   name="lastName"
                   autocomplete="family-name"
                   required
@@ -396,7 +403,7 @@ onMounted(async () => {
                 />
                 <BaseInput
                   v-model="indivForm.email"
-                  label="Adresse email"
+                  :label="fields.email.label"
                   type="email"
                   name="email"
                   autocomplete="email"
@@ -405,16 +412,16 @@ onMounted(async () => {
                 />
                 <BaseInput
                   v-model="indivForm.phone"
-                  label="Téléphone"
+                  :label="fields.phone.label"
                   type="tel"
                   name="phone"
                   autocomplete="tel"
-                  hint="Format : 06 12 34 56 78 (facultatif)"
+                  :hint="fields.phone.hint"
                   :error="fieldError('phone')"
                 />
                 <BaseInput
                   v-model="indivForm.address"
-                  label="Adresse postale"
+                  :label="fields.address.label"
                   name="address"
                   autocomplete="street-address"
                   required
@@ -422,26 +429,26 @@ onMounted(async () => {
                 />
                 <BaseDatePicker
                   v-model="indivForm.birthDate"
-                  label="Date de naissance"
+                  :label="fields.birthDate.label"
                   name="birthDate"
-                  hint="Facultatif (AAAA-MM-JJ)"
+                  :hint="fields.birthDate.hint"
                   :error="fieldError('birthDate')"
                 />
               </div>
 
               <BaseSelect
                 v-model="indivForm.contribution"
-                label="Formule d’adhésion"
+                :label="labels.contribution.label"
                 name="contribution"
                 :options="CONTRIBUTION_LIST"
-                hint="1 € : droits bénévoles et accès au staff — 5 € : soutien sans engagement bénévole."
+                :hint="labels.contribution.hint"
                 required
                 :error="fieldError('contribution')"
               />
 
               <BaseRadioGroup
                 v-model="paymentMethodValue"
-                legend="Moyen de paiement"
+                :legend="labels.paymentMethod.label"
                 name="paymentMethod"
                 orientation="horizontal"
                 :options="PAYMENT_LIST"
@@ -452,18 +459,13 @@ onMounted(async () => {
               <div class="border-t border-brand-card-border pt-5">
                 <BaseCheckbox
                   v-model="indivForm.acceptCgu"
-                  label="J’accepte les conditions d’utilisation et la politique de confidentialité"
+                  :label="forms.terms.label"
                   required
                   input-id="adhesion-indiv-cgu"
                   name="acceptCgu"
                 />
                 <p class="mt-1 text-xs text-gray-500">
-                  Consultez les
-                  <RouterLink
-                    to="/mentions-legales#cgu"
-                    class="underline underline-offset-4 transition-colors hover:text-brand-red-light"
-                    >conditions d’utilisation</RouterLink
-                  >.
+                  <RichText :text="forms.terms.details" />
                 </p>
                 <p v-if="fieldError('acceptCgu')" class="mt-1 text-xs text-rose-400" role="alert">
                   {{ fieldError('acceptCgu') }}
@@ -499,22 +501,22 @@ onMounted(async () => {
               <div class="grid gap-5 sm:grid-cols-2">
                 <BaseInput
                   v-model="assoForm.name"
-                  label="Nom de la structure"
+                  :label="labels.structureName.label"
                   name="name"
                   required
                   :error="fieldError('name')"
                 />
                 <BaseInput
                   v-model="assoForm.siret"
-                  label="SIRET"
+                  :label="labels.siret.label"
                   name="siret"
-                  hint="14 chiffres, sans espaces."
+                  :hint="labels.siret.hint"
                   required
                   :error="fieldError('siret')"
                 />
                 <BaseInput
                   v-model="assoForm.repFirstName"
-                  label="Prénom du représentant"
+                  :label="labels.repFirstName.label"
                   name="repFirstName"
                   autocomplete="given-name"
                   required
@@ -522,7 +524,7 @@ onMounted(async () => {
                 />
                 <BaseInput
                   v-model="assoForm.repLastName"
-                  label="Nom du représentant"
+                  :label="labels.repLastName.label"
                   name="repLastName"
                   autocomplete="family-name"
                   required
@@ -530,7 +532,7 @@ onMounted(async () => {
                 />
                 <BaseInput
                   v-model="assoForm.repEmail"
-                  label="Email du représentant"
+                  :label="labels.repEmail.label"
                   type="email"
                   name="repEmail"
                   autocomplete="email"
@@ -539,7 +541,7 @@ onMounted(async () => {
                 />
                 <BaseInput
                   v-model="assoForm.address"
-                  label="Adresse postale"
+                  :label="fields.address.label"
                   name="address"
                   autocomplete="street-address"
                   required
@@ -549,11 +551,11 @@ onMounted(async () => {
 
               <BaseTextarea
                 v-model="assoForm.description"
-                label="Description de la structure"
+                :label="labels.description.label"
                 name="description"
                 :rows="5"
-                placeholder="Activités, valeurs, historique…"
-                hint="20 caractères minimum."
+                :placeholder="labels.description.placeholder"
+                :hint="labels.description.hint"
                 required
                 :error="fieldError('description')"
               />
@@ -561,36 +563,36 @@ onMounted(async () => {
               <div class="grid gap-5 sm:grid-cols-2">
                 <BaseInput
                   v-model="assoForm.website"
-                  label="Site web"
+                  :label="labels.website.label"
                   type="url"
                   name="website"
-                  placeholder="https://…"
-                  hint="Facultatif — doit commencer par http(s)://."
+                  :placeholder="labels.website.placeholder"
+                  :hint="labels.website.hint"
                   :error="fieldError('website')"
                 />
                 <BaseInput
                   v-model="assoForm.discord"
-                  label="Lien Discord"
+                  :label="labels.discord.label"
                   type="url"
                   name="discord"
-                  placeholder="https://discord.gg/…"
-                  hint="Facultatif — lien d’invitation public."
+                  :placeholder="labels.discord.placeholder"
+                  :hint="labels.discord.hint"
                   :error="fieldError('discord')"
                 />
               </div>
 
               <div>
                 <label for="adhesion-games" class="mb-1 block text-xs font-medium text-gray-300">
-                  Jeux pratiqués <span class="text-brand-red-light" aria-hidden="true">*</span>
+                  {{ labels.games.label }} <span class="text-brand-red-light" aria-hidden="true">*</span>
                 </label>
                 <TagInput
                   v-model="assoForm.games"
                   input-id="adhesion-games"
                   :suggestions="gameSuggestions"
-                  placeholder="League of Legends, Valorant… (Entrée pour ajouter)"
+                  :placeholder="labels.games.placeholder"
                 />
                 <p class="mt-1 text-xs text-gray-500">
-                  Saisie libre avec suggestions issues des associations du réseau.
+                  {{ labels.games.hint }}
                 </p>
                 <p v-if="fieldError('games')" class="mt-1 text-xs text-rose-400" role="alert">
                   {{ fieldError('games') }}
@@ -600,37 +602,32 @@ onMounted(async () => {
               <div class="grid gap-5 sm:grid-cols-2">
                 <BaseInput
                   v-model="assoForm.membersCount"
-                  label="Nombre d’adhérents"
+                  :label="labels.membersCount.label"
                   type="number"
                   name="membersCount"
-                  placeholder="Ex. : 25"
-                  hint="Facultatif — estimation approximative."
+                  :placeholder="labels.membersCount.placeholder"
+                  :hint="labels.membersCount.hint"
                   :error="fieldError('membersCount')"
                 />
                 <BaseFileInput
                   v-model="logoFile"
-                  label="Logo de la structure"
+                  :label="labels.logo.label"
                   :accept="LOGO_ACCEPT"
                   input-id="adhesion-logo"
-                  hint="Facultatif — PNG ou JPG, aperçu affiché à la sélection."
+                  :hint="labels.logo.hint"
                 />
               </div>
 
               <div class="border-t border-brand-card-border pt-5">
                 <BaseCheckbox
                   v-model="assoForm.acceptCgu"
-                  label="J’accepte les conditions d’utilisation et la politique de confidentialité"
+                  :label="forms.terms.label"
                   required
                   input-id="adhesion-asso-cgu"
                   name="acceptCgu"
                 />
                 <p class="mt-1 text-xs text-gray-500">
-                  Consultez les
-                  <RouterLink
-                    to="/mentions-legales#cgu"
-                    class="underline underline-offset-4 transition-colors hover:text-brand-red-light"
-                    >conditions d’utilisation</RouterLink
-                  >.
+                  <RichText :text="forms.terms.details" />
                 </p>
                 <p v-if="fieldError('acceptCgu')" class="mt-1 text-xs text-rose-400" role="alert">
                   {{ fieldError('acceptCgu') }}

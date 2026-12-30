@@ -6,6 +6,7 @@
 import { ref, watch } from 'vue';
 
 import { useDebounce } from '@/composables/useDebounce';
+import { format, ui } from '@/utils/content';
 
 interface Props {
   /** Valeur débouncée pilotée par le parent (v-model) */
@@ -21,8 +22,8 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  label: 'Rechercher',
-  placeholder: 'Rechercher…',
+  label: () => ui.search.label,
+  placeholder: () => ui.search.placeholder,
   debounce: 300,
   inputId: 'search-input',
 });
@@ -87,7 +88,7 @@ function clear(): void {
         v-if="query.length > 0"
         type="button"
         class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-gray-400 hover:text-white transition-colors"
-        :aria-label="`Effacer la recherche : ${query}`"
+        :aria-label="format(ui.search.clear, { query })"
         @click="clear"
       >
         ✕

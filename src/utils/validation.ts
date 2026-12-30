@@ -6,6 +6,12 @@
  */
 import { z } from 'zod';
 
+import { format, forms } from '@/utils/content';
+
+/** Messages d'erreur (`forms.validation` de `content.json`). */
+const messages = forms.validation;
+const subjects = messages.subjects;
+
 /** Résultat d'une validation */
 export interface ValidationResult<T = unknown> {
   valid: boolean;
@@ -22,25 +28,25 @@ export interface ValidationResult<T = unknown> {
 /** Chaîne obligatoire non vide (trim appliqué) */
 const requiredString = (label: string, minLength = 1) =>
   z
-    .string({ message: `${label} est requis.` })
+    .string({ message: format(messages.required, { label }) })
     .trim()
-    .min(minLength, `${label} doit contenir au moins ${minLength} caractère(s).`);
+    .min(minLength, format(messages.minLength, { label, min: minLength }));
 
 /** Chaîne facultative (vide accepté) */
 const optionalString = () => z.string().trim();
 
 /** Email validé */
-const emailField = (label = 'Adresse email') =>
+const emailField = (label = subjects.email) =>
   z
-    .email({ message: `${label} invalide.` })
+    .email({ message: format(messages.invalid, { label }) })
     .trim()
-    .min(1, `${label} est requis.`);
+    .min(1, format(messages.required, { label }));
 
 /** Date ISO facultative (AAAA-MM-JJ ou vide) */
 const optionalIsoDate = (label: string) =>
   z
     .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, { message: `${label} doit être une date valide (AAAA-MM-JJ).` })
+    .regex(/^\d{4}-\d{2}-\d{2}$/, { message: format(messages.date, { label }) })
     .or(z.literal(''));
 
 /** Case à cocher obligatoire */
@@ -52,20 +58,20 @@ const cguField = (message: string) => z.boolean().refine((checked) => checked, {
 
 /** Étape 1 — Profil */
 export const volunteerProfileSchema = z.object({
-  firstName: requiredString('Le prénom'),
-  lastName: requiredString('Le nom'),
+  firstName: requiredString(subjects.firstName),
+  lastName: requiredString(subjects.lastName),
   email: emailField(),
   phone: optionalString(),
-  birthDate: optionalIsoDate('La date de naissance'),
-  city: requiredString('La ville'),
+  birthDate: optionalIsoDate(subjects.birthDate),
+  city: requiredString(subjects.city),
 });
 
 /** Étape 2 — Motivations */
 export const volunteerMotivationsSchema = z.object({
-  interests: z.array(z.string().min(1)).min(1, 'Sélectionnez au moins un domaine d’intérêt.'),
+  interests: z.array(z.string().min(1)).min(1, messages.interests),
   availability: z
     .array(z.enum(['jour', 'soir', 'weekend']))
-    .min(1, 'Indiquez au moins un créneau de disponibilité.'),
+    .min(1, messages.availability),
   motivations: optionalString(),
 });
 
@@ -80,7 +86,7 @@ export const volunteerSkillsSchema = z.object({
 
 /** Étape 4 — Validation */
 export const volunteerConsentSchema = z.object({
-  acceptCgu: cguField('Vous devez accepter les conditions d’utilisation.'),
+  acceptCgu: cguField(messages.terms),
 });
 
 /** Candidature bénévole complète (toutes étapes) */
@@ -103,46 +109,46 @@ export const volunteerStepSchemas = [
 
 /** Adhésion individuelle (particulier) */
 export const adhesionIndivSchema = z.object({
-  firstName: requiredString('Le prénom'),
-  lastName: requiredString('Le nom'),
+  firstName: requiredString(subjects.firstName),
+  lastName: requiredString(subjects.lastName),
   email: emailField(),
   phone: optionalString(),
-  address: requiredString('L’adresse'),
-  birthDate: optionalIsoDate('La date de naissance'),
+  address: requiredString(subjects.address),
+  birthDate: optionalIsoDate(subjects.birthDate),
   contribution: z.enum(['1', '5'], {
-    message: 'Choisissez une formule d’adhésion.',
+    message: messages.contribution,
   }),
   paymentMethod: z.enum(['cb', 'cheque', 'virement'], {
-    message: 'Choisissez un moyen de paiement.',
+    message: messages.paymentMethod,
   }),
-  acceptCgu: cguField('Vous devez accepter les conditions d’utilisation.'),
+  acceptCgu: cguField(messages.terms),
 });
 
 /** Adhésion d'une structure (association, club, partenaire) */
 export const adhesionAssoSchema = z.object({
-  name: requiredString('Le nom de la structure'),
+  name: requiredString(subjects.structureName),
   siret: z
-    .string({ message: 'Le SIRET est requis.' })
+    .string({ message: messages.siretRequired })
     .trim()
-    .regex(/^\d{14}$/, { message: 'Le SIRET doit contenir exactement 14 chiffres.' }),
-  repFirstName: requiredString('Le prénom du représentant'),
-  repLastName: requiredString('Le nom du représentant'),
-  repEmail: emailField('L’email du représentant'),
-  address: requiredString('L’adresse'),
-  description: requiredString('La description', 20),
+    .regex(/^\d{14}$/, { message: messages.siretFormat }),
+  repFirstName: requiredString(subjects.repFirstName),
+  repLastName: requiredString(subjects.repLastName),
+  repEmail: emailField(subjects.repEmail),
+  address: requiredString(subjects.address),
+  description: requiredString(subjects.description, 20),
   website: z
     .string()
     .trim()
-    .regex(/^$|^https?:\/\/\S+$/, { message: 'Le site web doit commencer par http(s)://.' }),
+    .regex(/^$|^https?:\/\/\S+$/, { message: messages.website }),
   discord: optionalString(),
-  games: z.array(z.string().min(1)).min(1, 'Indiquez au moins un jeu pratiqué.'),
+  games: z.array(z.string().min(1)).min(1, messages.games),
   membersCount: z
-    .number({ message: 'Indiquez le nombre d’adhérents.' })
-    .int('Le nombre d’adhérents doit être entier.')
-    .min(1, 'Le nombre d’adhérents doit être supérieur à 0.')
+    .number({ message: messages.membersCount })
+    .int(messages.membersCountInteger)
+    .min(1, messages.membersCountMin)
     .nullable(),
   logo: optionalString(),
-  acceptCgu: cguField('Vous devez accepter les conditions d’utilisation.'),
+  acceptCgu: cguField(messages.terms),
 });
 
 /* ==========================================================================

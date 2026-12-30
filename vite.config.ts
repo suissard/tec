@@ -175,6 +175,27 @@ function tecContentValidation(): Plugin {
 }
 
 /**
+ * Injecte dans `index.html` la langue, le titre et la description déclarés dans
+ * `content.json` (`%site.locale%`, `%site.homeDocumentTitle%`…).
+ */
+function tecHtmlTexts(): Plugin {
+  return {
+    name: 'tec:html-texts',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        const { site } = JSON.parse(readFileSync(CONTENT_FILE, 'utf8')) as {
+          site: Record<string, string>;
+        };
+        return html.replace(/%site\.(\w+)%/g, (_match, key: string) =>
+          site[key].replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+        );
+      },
+    },
+  };
+}
+
+/**
  * URL canonique du site, transmise à `vite-plugin-sitemap` pour générer
  * `dist/sitemap.xml` et `dist/robots.txt`. Surchargeable (CI, hébergeur,
  * prévisualisation…) via `VITE_SITE_URL`.
@@ -256,6 +277,7 @@ export default defineConfig({
   plugins: [
     vue(),
     tecContentValidation(),
+    tecHtmlTexts(),
     tecDataAssets(),
     tecPublicBaseAssets(),
     sitemap({

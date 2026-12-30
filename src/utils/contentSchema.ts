@@ -33,6 +33,22 @@ export type RouteKey = (typeof ROUTE_KEYS)[number];
 
 const text = z.string().trim().min(1, 'Texte vide');
 
+/**
+ * Texte à trous : chaque `{variable}` attendue doit être présente (elle est
+ * remplacée à l'affichage par `format()`), y compris dans une traduction.
+ */
+const template = (...variables: string[]) =>
+  text.superRefine((value, context) => {
+    for (const variable of variables) {
+      if (!value.includes(`{${variable}}`)) {
+        context.addIssue({ code: 'custom', message: `Variable {${variable}} manquante` });
+      }
+    }
+  });
+
+/** Texte au singulier / pluriel, choisi par `plural()` selon `{count}`. */
+const pluralText = z.strictObject({ one: text, other: template('count') });
+
 /** Lien interne vers une page du site (route nommée + ancre facultative). */
 const link = z.strictObject({
   label: text,
@@ -247,9 +263,296 @@ const adhesionPage = z.strictObject({
 
 const notFoundPage = z.strictObject({ meta, title: text, text, button: link });
 
+/** Textes des composants : boutons, messages, libellés d'accessibilité. */
+const uiTexts = z.strictObject({
+  common: z.strictObject({
+    close: text,
+    menuTitle: text,
+    homeLink: text,
+    logoAlt: text,
+    skipLink: text,
+    loadError: text,
+    dialog: text,
+    notifications: text,
+    dismissNotification: template('message'),
+    documentTitle: template('title'),
+  }),
+  header: z.strictObject({
+    mainNav: text,
+    mobileNav: text,
+    mobileMenu: text,
+    openMenu: text,
+    closeMenu: text,
+  }),
+  footer: z.strictObject({ quickLinksNav: text }),
+  stats: z.strictObject({ band: text, network: text }),
+  cookies: z.strictObject({
+    bannerLabel: text,
+    title: text,
+    intro: text,
+    technicalTitle: text,
+    technicalText: text,
+    required: text,
+    analyticsTitle: text,
+    analyticsText: text,
+    details: text,
+    acceptAll: text,
+    declineAll: text,
+    save: text,
+    acceptedToast: text,
+    declinedToast: text,
+    savedGrantedToast: text,
+    savedDeniedToast: text,
+  }),
+  pagination: z.strictObject({
+    label: text,
+    previous: template('page'),
+    page: template('page'),
+    next: template('page'),
+  }),
+  search: z.strictObject({ label: text, placeholder: text, clear: template('query') }),
+  carousel: z.strictObject({
+    label: text,
+    previous: template('label'),
+    next: template('label'),
+    show: template('label'),
+    paused: text,
+  }),
+  stepper: z.strictObject({
+    label: text,
+    step: template('step', 'label'),
+    progress: template('step', 'total', 'label'),
+  }),
+  tagInput: z.strictObject({
+    placeholder: text,
+    remove: template('tag'),
+    max: template('count', 'max'),
+  }),
+  fileInput: z.strictObject({
+    browse: text,
+    dropLabel: template('label'),
+    previewAlt: text,
+    dropHint: text,
+    remove: text,
+  }),
+  about: z.strictObject({ portraitAlt: template('name'), partnersCarousel: text }),
+  home: z.strictObject({ discoverAssociation: template('name') }),
+  legal: z.strictObject({ summaryNav: text }),
+  associations: z.strictObject({
+    logoAlt: template('name'),
+    games: text,
+    viewDetails: text,
+    viewDetailsOf: template('name'),
+    presentation: text,
+    links: text,
+    website: text,
+    websiteOf: template('name'),
+    discord: text,
+    discordOf: template('name'),
+    email: text,
+    emailTo: template('name'),
+    join: text,
+    filtersLabel: text,
+    filterByGame: text,
+    filterByCity: text,
+    resultsCount: pluralText,
+    resultsTitle: text,
+    pagination: text,
+  }),
+  events: z.strictObject({
+    months: z.array(text).length(12),
+    status: z.strictObject({ open: text, full: text, cancelled: text, past: text }),
+    view: text,
+    viewOf: template('title'),
+    defaultCity: text,
+    defaultLocation: text,
+    imageAlt: template('title'),
+    period: template('start', 'end'),
+    durationDays: pluralText,
+    date: text,
+    duration: template('duration'),
+    location: text,
+    organizer: text,
+    seats: text,
+    registered: template('current', 'max'),
+    seatsLeft: template('count'),
+    noSeats: text,
+    unlimitedSeats: text,
+    descriptionLabel: text,
+    programTitle: text,
+    register: text,
+    registerTo: template('title'),
+    askInfo: text,
+    tabsLabel: text,
+    count: template('count'),
+    countWithPage: template('count', 'page', 'total'),
+    pastTitle: text,
+    upcomingTitle: text,
+    byCategoryTitle: text,
+    pagination: text,
+  }),
+  news: z.strictObject({
+    imageAlt: template('title'),
+    read: template('title'),
+    author: text,
+    readTime: template('minutes'),
+    readMore: text,
+    readMoreArrow: text,
+    readMoreOf: template('title'),
+    contentLabel: text,
+    shareLabel: text,
+    share: text,
+    shareX: text,
+    shareFacebook: text,
+    shareLinkedin: text,
+    shareOn: template('title', 'network'),
+    copyLink: text,
+    copyLinkOf: template('title'),
+    linkCopied: text,
+    copyFailed: text,
+    allTitle: text,
+    pagination: text,
+    sidebarLabel: text,
+    filterByCategory: text,
+  }),
+});
+
+/** Textes des formulaires : champs, aides, options et messages d'erreur. */
+const formTexts = z.strictObject({
+  messages: z.strictObject({
+    incomplete: template('message'),
+    incompleteDefault: text,
+    invalid: text,
+    sendFailed: text,
+    sendFailedRetry: text,
+    storageUnavailable: text,
+  }),
+  fields: z.strictObject({
+    firstName: z.strictObject({ label: text }),
+    lastName: z.strictObject({ label: text }),
+    email: z.strictObject({ label: text }),
+    phone: z.strictObject({ label: text, hint: text }),
+    address: z.strictObject({ label: text }),
+    birthDate: z.strictObject({ label: text, hint: text }),
+  }),
+  terms: z.strictObject({ label: text, details: text }),
+  contact: z.strictObject({
+    formLabel: text,
+    name: z.strictObject({ label: text, placeholder: text, error: text }),
+    email: z.strictObject({ label: text, placeholder: text, error: text, invalid: text }),
+    subject: z.strictObject({ label: text, placeholder: text, error: text }),
+    message: z.strictObject({ label: text, placeholder: text, error: text }),
+    submit: text,
+    fixErrors: text,
+    incomplete: text,
+    sendFailed: text,
+    success: text,
+    successToast: text,
+  }),
+  volunteer: z.strictObject({
+    formLabel: text,
+    stepTitle: template('step', 'label'),
+    city: z.strictObject({ label: text }),
+    interests: z.strictObject({
+      label: text,
+      placeholder: text,
+      hint: text,
+      options: z.array(text).min(1),
+    }),
+    availability: z.strictObject({
+      label: text,
+      options: z.strictObject({ jour: text, soir: text, weekend: text }),
+    }),
+    motivations: z.strictObject({ label: text, placeholder: text, hint: text }),
+    skills: z.strictObject({ label: text, placeholder: text, hint: text }),
+    languages: z.strictObject({
+      label: text,
+      hint: text,
+      unspecified: text,
+      options: z.array(text).min(1),
+    }),
+    drivingLicence: z.strictObject({ label: text }),
+    vehicle: z.strictObject({ label: text }),
+    pastExperience: z.strictObject({ label: text, placeholder: text, hint: text }),
+    recap: z.strictObject({
+      email: text,
+      motivations: text,
+      languages: text,
+      pastExperience: text,
+      yes: text,
+      empty: text,
+    }),
+    previous: text,
+    next: text,
+    completeRequired: text,
+    submit: text,
+    successToast: text,
+  }),
+  adhesion: z.strictObject({
+    tabsLabel: text,
+    formLabel: text,
+    successToast: text,
+    contribution: z.strictObject({
+      label: text,
+      hint: text,
+      options: z.strictObject({ 1: text, 5: text }),
+    }),
+    paymentMethod: z.strictObject({
+      label: text,
+      options: z.strictObject({ cb: text, cheque: text, virement: text }),
+    }),
+    structureName: z.strictObject({ label: text }),
+    siret: z.strictObject({ label: text, hint: text }),
+    repFirstName: z.strictObject({ label: text }),
+    repLastName: z.strictObject({ label: text }),
+    repEmail: z.strictObject({ label: text }),
+    description: z.strictObject({ label: text, placeholder: text, hint: text }),
+    website: z.strictObject({ label: text, placeholder: text, hint: text }),
+    discord: z.strictObject({ label: text, placeholder: text, hint: text }),
+    games: z.strictObject({ label: text, placeholder: text, hint: text }),
+    membersCount: z.strictObject({ label: text, placeholder: text, hint: text }),
+    logo: z.strictObject({ label: text, hint: text }),
+  }),
+  validation: z.strictObject({
+    required: template('label'),
+    minLength: template('label', 'min'),
+    invalid: template('label'),
+    date: template('label'),
+    subjects: z.strictObject({
+      firstName: text,
+      lastName: text,
+      email: text,
+      birthDate: text,
+      city: text,
+      address: text,
+      structureName: text,
+      repFirstName: text,
+      repLastName: text,
+      repEmail: text,
+      description: text,
+    }),
+    interests: text,
+    availability: text,
+    terms: text,
+    contribution: text,
+    paymentMethod: text,
+    siretRequired: text,
+    siretFormat: text,
+    website: text,
+    games: text,
+    membersCount: text,
+    membersCountInteger: text,
+    membersCountMin: text,
+  }),
+});
+
 export const contentSchema = z.strictObject({
   site: z.strictObject({
+    /** Langue des dates, nombres et tris (ex. `fr-FR`, `en-GB`) */
+    locale: z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/, 'Langue au format fr-FR'),
     name: text,
+    /** Titre de l'onglet avant le chargement de l'application */
+    homeDocumentTitle: text,
     defaultDescription: text,
     socials: z.array(
       z.strictObject({
@@ -296,6 +599,8 @@ export const contentSchema = z.strictObject({
       accept: text,
     }),
   }),
+  ui: uiTexts,
+  forms: formTexts,
   pages: z.strictObject({
     home: homePage,
     about: aboutPage,
@@ -312,6 +617,9 @@ export const contentSchema = z.strictObject({
 
 /** Contenu éditorial typé du site. */
 export type SiteContent = z.infer<typeof contentSchema>;
+
+/** Texte au singulier / pluriel tel que déclaré dans le JSON. */
+export type PluralText = z.infer<typeof pluralText>;
 
 /** Lien interne tel que déclaré dans le JSON. */
 export type ContentLink = z.infer<typeof link>;

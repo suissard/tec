@@ -6,6 +6,8 @@
  */
 import { computed } from 'vue';
 
+import { format, ui } from '@/utils/content';
+
 interface Props {
   /** Libellés des étapes */
   steps: string[];
@@ -48,7 +50,7 @@ function onStepClick(index: number): void {
 </script>
 
 <template>
-  <nav aria-label="Progression du formulaire">
+  <nav :aria-label="ui.stepper.label">
     <ol class="flex items-start gap-2 sm:gap-4">
       <li
         v-for="(step, index) in steps"
@@ -67,7 +69,7 @@ function onStepClick(index: number): void {
             class="h-9 w-9 shrink-0 rounded-full border-2 flex items-center justify-center text-sm font-rajdhani font-bold transition-all duration-300"
             :class="classesOf(index)"
             :aria-current="stateOf(index) === 'current' ? 'step' : undefined"
-            :aria-label="`Étape ${index + 1} : ${step}`"
+            :aria-label="format(ui.stepper.step, { step: index + 1, label: step })"
             :disabled="stateOf(index) !== 'done'"
             @click="onStepClick(index)"
           >
@@ -94,7 +96,13 @@ function onStepClick(index: number): void {
     </ol>
     <!-- Jauge de progression globale (lecture d'écran) -->
     <p class="sr-only" role="status" aria-live="polite">
-      Étape {{ currentStep + 1 }} sur {{ steps.length }} : {{ steps[currentStep] }}
+      {{
+        format(ui.stepper.progress, {
+          step: currentStep + 1,
+          total: steps.length,
+          label: steps[currentStep],
+        })
+      }}
     </p>
     <div class="mt-4 h-1 rounded-full bg-brand-card-border overflow-hidden" aria-hidden="true">
       <div

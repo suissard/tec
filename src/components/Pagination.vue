@@ -5,6 +5,8 @@
  */
 import { computed } from 'vue';
 
+import { format, ui } from '@/utils/content';
+
 interface Props {
   /** Page courante (1-based, v-model) */
   modelValue: number;
@@ -18,7 +20,7 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   maxPages: 5,
-  label: 'Pagination',
+  label: () => ui.pagination.label,
 });
 
 const emit = defineEmits<{ 'update:modelValue': [number] }>();
@@ -67,7 +69,7 @@ function goTo(page: number): void {
           type="button"
           class="rounded-lg px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           :disabled="!hasPrevious"
-          :aria-label="`Page précédente (page ${modelValue - 1})`"
+          :aria-label="format(ui.pagination.previous, { page: modelValue - 1 })"
           @click="goTo(modelValue - 1)"
         >
           ‹
@@ -84,7 +86,7 @@ function goTo(page: number): void {
               : 'text-gray-300 hover:text-white hover:bg-white/5'
           "
           :aria-current="page === modelValue ? 'page' : undefined"
-          :aria-label="`Page ${page}`"
+          :aria-label="format(ui.pagination.page, { page })"
           @click="goTo(page)"
         >
           {{ page }}
@@ -96,7 +98,7 @@ function goTo(page: number): void {
           type="button"
           class="rounded-lg px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           :disabled="!hasNext"
-          :aria-label="`Page suivante (page ${modelValue + 1})`"
+          :aria-label="format(ui.pagination.next, { page: modelValue + 1 })"
           @click="goTo(modelValue + 1)"
         >
           ›

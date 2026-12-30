@@ -14,6 +14,16 @@ Versioning : [Semantic Versioning](https://semver.org/lang/fr/).
 - Pipeline GitHub Actions (lint → typecheck → tests → build → deploy).
 - Bascule clair/sombre (`dark` variant prêt côté `@theme`, voir `ARCHITECTURE.md`).
 
+### Changed
+
+- Textes des composants, formulaires et messages d'erreur centralisés dans
+  `src/data/content.json` (sections `ui` et `forms`), préalable au multilingue.
+
+### Fixed
+
+- Récapitulatif bénévole : les disponibilités affichent leur libellé
+  (« Journée ») et non leur identifiant (« jour »).
+
 ---
 
 ## [2.0.0] — 2026-10-21

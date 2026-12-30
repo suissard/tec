@@ -9,6 +9,7 @@ import { computed } from 'vue';
 import TagInput from '@/components/ui/TagInput.vue';
 import { useModal } from '@/composables/useModal';
 import { LOGO_PLACEHOLDER } from '@/utils/constants';
+import { format, ui } from '@/utils/content';
 import { capitalize } from '@/utils/helpers';
 import { publicUrl } from '@/utils/paths';
 import type { Association } from '@/types';
@@ -55,7 +56,7 @@ function onLogoError(event: Event): void {
     <div class="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
       <img
         :src="publicUrl(association.logo)"
-        :alt="`Logo de ${association.name}`"
+        :alt="format(ui.associations.logoAlt, { name: association.name })"
         class="h-40 w-40 sm:h-[180px] sm:w-[180px] shrink-0 rounded-2xl bg-white/5 object-contain p-2"
         :class="association.imgClass"
         @error="onLogoError"
@@ -78,25 +79,25 @@ function onLogoError(event: Event): void {
     </div>
 
     <!-- Description -->
-    <section aria-label="Présentation">
+    <section :aria-label="ui.associations.presentation">
       <h4 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300">
-        Présentation
+        {{ ui.associations.presentation }}
       </h4>
       <p class="mt-2 text-sm text-gray-400 leading-relaxed">{{ association.description }}</p>
     </section>
 
     <!-- Jeux pratiqués (lecture seule) -->
-    <section v-if="games.length > 0" aria-label="Jeux pratiqués">
+    <section v-if="games.length > 0" :aria-label="ui.associations.games">
       <h4 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300 mb-2">
-        Jeux pratiqués
+        {{ ui.associations.games }}
       </h4>
       <TagInput :model-value="games" :readonly="true" placeholder="" />
     </section>
 
     <!-- Liens utiles -->
-    <section aria-label="Liens utiles">
+    <section :aria-label="ui.associations.links">
       <h4 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300 mb-2">
-        Liens utiles
+        {{ ui.associations.links }}
       </h4>
       <ul class="grid gap-2 sm:grid-cols-2">
         <li v-if="websiteUrl">
@@ -105,10 +106,10 @@ function onLogoError(event: Event): void {
             target="_blank"
             rel="noopener noreferrer"
             class="flex items-center gap-3 rounded-xl border border-brand-card-border bg-white/[0.03] px-4 py-3 text-sm text-gray-200 hover:border-brand-red/60 hover:text-white transition-colors"
-            :aria-label="`Site web de ${association.name} (nouvel onglet)`"
+            :aria-label="format(ui.associations.websiteOf, { name: association.name })"
           >
             <span aria-hidden="true" class="text-brand-red-light">🌐</span>
-            Site web
+            {{ ui.associations.website }}
           </a>
         </li>
         <li v-if="association.discord">
@@ -117,20 +118,20 @@ function onLogoError(event: Event): void {
             target="_blank"
             rel="noopener noreferrer"
             class="flex items-center gap-3 rounded-xl border border-brand-card-border bg-white/[0.03] px-4 py-3 text-sm text-gray-200 hover:border-brand-discord/60 hover:text-white transition-colors"
-            :aria-label="`Serveur Discord de ${association.name} (nouvel onglet)`"
+            :aria-label="format(ui.associations.discordOf, { name: association.name })"
           >
             <span aria-hidden="true" class="text-[#5865F2]">💬</span>
-            Discord
+            {{ ui.associations.discord }}
           </a>
         </li>
         <li v-if="association.email">
           <a
             :href="`mailto:${association.email}`"
             class="flex items-center gap-3 rounded-xl border border-brand-card-border bg-white/[0.03] px-4 py-3 text-sm text-gray-200 hover:border-brand-red/60 hover:text-white transition-colors"
-            :aria-label="`Envoyer un email à ${association.name}`"
+            :aria-label="format(ui.associations.emailTo, { name: association.name })"
           >
             <span aria-hidden="true" class="text-brand-red-light">✉</span>
-            Email
+            {{ ui.associations.email }}
           </a>
         </li>
       </ul>
@@ -143,14 +144,14 @@ function onLogoError(event: Event): void {
         class="inline-flex items-center justify-center rounded-xl bg-brand-red px-6 py-2.5 text-sm font-rajdhani font-bold uppercase tracking-wider text-white glow-red-sm hover:bg-brand-red-hover transition-colors focus-visible:outline-none"
         @click="close()"
       >
-        Adhérer au réseau
+        {{ ui.associations.join }}
       </RouterLink>
       <button
         type="button"
         class="rounded-xl border border-brand-card-border px-6 py-2.5 text-sm font-rajdhani font-bold uppercase tracking-wider text-gray-300 hover:text-white hover:border-brand-red/60 transition-colors focus-visible:outline-none"
         @click="close()"
       >
-        Fermer
+        {{ ui.common.close }}
       </button>
     </div>
   </div>

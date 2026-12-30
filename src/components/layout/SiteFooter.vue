@@ -3,7 +3,7 @@
  * Pied de page (maquette 2026) : logo + mission, liens rapides, réseaux sociaux,
  * contact, puis barre rouge copyright / mentions légales.
  */
-import { content, layout } from '@/utils/content';
+import { content, layout, ui } from '@/utils/content';
 import { toLink } from '@/utils/navigation';
 import { publicUrl } from '@/utils/paths';
 
@@ -24,8 +24,8 @@ const legalLinks = footer.legalLinks.map(toLink);
     <div class="max-w-6xl mx-auto px-4 py-10 grid gap-8 md:grid-cols-[1.4fr_auto_1fr_auto] md:divide-x md:divide-white/70">
       <!-- Identité -->
       <div class="flex items-center gap-5 md:pr-8">
-        <RouterLink to="/" aria-label="Toulouse Esport Connect — Accueil" class="shrink-0 transition-transform hover:scale-105">
-          <img :src="publicUrl('/media/logo-clair.svg')" alt="Toulouse Esport Connect" class="h-16 w-auto" width="120" height="64" loading="lazy" />
+        <RouterLink to="/" :aria-label="ui.common.homeLink" class="shrink-0 transition-transform hover:scale-105">
+          <img :src="publicUrl('/media/logo-clair.svg')" :alt="ui.common.logoAlt" class="h-16 w-auto" width="120" height="64" loading="lazy" />
         </RouterLink>
         <p class="text-xs leading-relaxed text-white/85 max-w-[220px]">
           {{ footer.mission }}
@@ -33,7 +33,7 @@ const legalLinks = footer.legalLinks.map(toLink);
       </div>
 
       <!-- Liens rapides -->
-      <nav aria-label="Liens rapides" class="md:px-8">
+      <nav :aria-label="ui.footer.quickLinksNav" class="md:px-8">
         <h2 class="footer-title">{{ footer.quickLinksTitle }}</h2>
         <ul class="space-y-1 text-xs">
           <li v-for="link in quickLinks" :key="link.label">

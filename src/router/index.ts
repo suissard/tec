@@ -5,7 +5,7 @@ import {
   type RouteRecordRaw,
 } from 'vue-router';
 
-import { content, pages } from '@/utils/content';
+import { content, format, pages, ui } from '@/utils/content';
 
 /**
  * Routage History API (HTML5), avec deux replis hash (`/#/…`) :
@@ -120,7 +120,7 @@ function upsertMeta(attribute: 'name' | 'property', key: string, content: string
 
 /** Applique le titre + les meta description/OG de la route courante. */
 function applySeo(title: string, description: string): void {
-  const documentTitle = `${title} | TEC`;
+  const documentTitle = format(ui.common.documentTitle, { title });
   document.title = documentTitle;
   upsertMeta('name', 'description', description);
   upsertMeta('property', 'og:title', documentTitle);
