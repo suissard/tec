@@ -193,6 +193,7 @@ describe('useFormStore', () => {
   });
 
   it('les actions reset réinitialisent formulaires et états', async () => {
+    mockEndpoint({ ok: true });
     const store = useFormStore();
     await store.submitContact(validContact);
     store.contactState.error = 'x';
