@@ -6,9 +6,9 @@
  */
 import { computed, onMounted } from 'vue';
 
+import AssociationLink from '@/components/AssociationLink.vue';
 import EventCard from '@/components/EventCard.vue';
 import RichText from '@/components/ui/RichText.vue';
-import { routeNames } from '@/router';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
 import type { Association, EventItem } from '@/types';
@@ -114,9 +114,9 @@ onMounted(async () => {
 
         <ul class="mt-10 flex flex-wrap items-center justify-center gap-8 md:gap-12">
           <li v-for="(association, index) in associations" :key="association.id" v-reveal="index">
-            <RouterLink :to="{ name: routeNames.AssociationDetail, params: { slug: association.id } }" class="assoc-logo" :aria-label="format(ui.home.discoverAssociation, { name: association.name })">
+            <AssociationLink :slug="association.id" class="assoc-logo" :aria-label="format(ui.home.discoverAssociation, { name: association.name })">
               <img :src="publicUrl(association.logo)" :alt="association.name" loading="lazy" />
-            </RouterLink>
+            </AssociationLink>
           </li>
         </ul>
 

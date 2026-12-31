@@ -145,10 +145,18 @@ function createHistory(): RouterHistory {
     : createWebHistory(import.meta.env.BASE_URL);
 }
 
+/** Demande de ne pas défiler à la prochaine navigation. */
+export const scrollLock = { active: false };
+
 const router = createRouter({
   history: createHistory(),
   routes,
   scrollBehavior(to, _from, savedPosition) {
+    // Fiche association en fenêtre : la page derrière ne doit pas bouger.
+    if (scrollLock.active) {
+      scrollLock.active = false;
+      return false;
+    }
     // Ancre interne : on scroll vers la cible (avec un décalage sous le header sticky)
     if (to.hash) {
       return { el: to.hash, top: 96, behavior: 'smooth' };

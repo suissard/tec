@@ -148,6 +148,8 @@ watch([query, selectedGames, selectedCities], () => {
   if (urlTimer !== undefined) clearTimeout(urlTimer);
   urlTimer = setTimeout(() => {
     urlTimer = undefined;
+    // Une fiche est ouverte en fenêtre : l'adresse affichée est la sienne.
+    if (route.name !== routeNames.Associations) return;
     void router.replace({ query: buildQuery() });
   }, URL_DEBOUNCE_MS);
 });

@@ -1,11 +1,13 @@
 <script setup lang="ts">
 /**
- * Fiche d'une association, contenu de sa page (`/associations/<id>/`) :
+ * Fiche d'une association, contenu de sa page (`/associations/<id>/`) ou de la
+ * fenêtre ouverte depuis une carte (cf. `useAssociationWindow`) :
  * logo, présentation, jeux (lecture seule), catégorie et liens utiles.
  */
 import { computed } from 'vue';
 
 import TagInput from '@/components/ui/TagInput.vue';
+import { useModal } from '@/composables/useModal';
 import { LOGO_PLACEHOLDER } from '@/utils/constants';
 import { format, ui } from '@/utils/content';
 import { capitalize } from '@/utils/helpers';
@@ -16,9 +18,15 @@ import type { Association, AssociationSocial } from '@/types';
 interface Props {
   /** Association détaillée */
   association: Association;
+  /** Affichée en fenêtre : bouton « Fermer », et pas de second titre principal */
+  inWindow?: boolean;
 }
 
+// `title` et `size` sont lus par `ModalHost` ; seule sa `class` (marges) sert ici.
+defineOptions({ inheritAttrs: false });
+
 const props = defineProps<Props>();
+const { close } = useModal();
 
 /** Jeux déclarés par l'association (chaîne CSV du JSON). */
 const games = computed(() =>
@@ -55,7 +63,7 @@ function onLogoError(event: Event): void {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-6" :class="$attrs.class">
     <!-- Identité -->
     <div class="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
       <img
@@ -66,7 +74,7 @@ function onLogoError(event: Event): void {
         @error="onLogoError"
       />
       <div class="min-w-0">
-        <h1 class="font-bebas text-3xl text-white leading-tight">{{ association.name }}</h1>
+        <component :is="inWindow ? 'h3' : 'h1'" class="font-bebas text-3xl text-white leading-tight">{{ association.name }}</component>
         <p class="mt-1 text-xs uppercase tracking-wider text-brand-red-light">
           {{ capitalize(association.category) }}
         </p>
@@ -139,5 +147,16 @@ function onLogoError(event: Event): void {
         </li>
       </ul>
     </section>
+
+    <!-- Fermeture (fenêtre) -->
+    <div v-if="inWindow" class="flex justify-end border-t border-brand-card-border pt-5">
+      <button
+        type="button"
+        class="rounded-xl border border-brand-card-border px-6 py-2.5 text-sm font-rajdhani font-bold uppercase tracking-wider text-gray-300 hover:text-white hover:border-brand-red/60 transition-colors focus-visible:outline-none"
+        @click="close()"
+      >
+        {{ ui.common.close }}
+      </button>
+    </div>
   </div>
 </template>
