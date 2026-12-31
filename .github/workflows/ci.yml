@@ -15,8 +15,8 @@ env:
   # Domaine dédié (toulouse-esport-connect.fr) : le site est à la racine.
   # Avec `/tec/`, les fichiers sont introuvables → page blanche.
   VITE_BASE_PATH: '/'
-  # Pages ne sait pas réécrire les URL profondes vers index.html : hash routing.
-  VITE_HASH_ROUTER: ${{ vars.HASH_ROUTER || 'true' }}
+  # Vraies adresses : `npm run build` écrit un fichier HTML par page.
+  VITE_HASH_ROUTER: ${{ vars.HASH_ROUTER || 'false' }}
   VITE_SITE_URL: 'https://toulouse-esport-connect.fr'
 
 jobs:
@@ -84,11 +84,13 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - name: Build (sitemap.xml + robots.txt générés par vite-plugin-sitemap)
+      - name: Build (une page HTML par adresse, sitemap.xml et robots.txt)
         run: npm run build
       - name: Vérifie les assets media dans dist/
         run: |
           test -f dist/index.html
+          test -f dist/evenements/index.html
+          test -f dist/404.html
           test -f dist/sitemap.xml
           test -f dist/robots.txt
           test -d dist/media

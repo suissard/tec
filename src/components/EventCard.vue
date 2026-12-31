@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /**
  * Carte d'événement TEC (maquette 2026) : visuel avec pastille date rouge,
- * titre, date + lieu, bouton « Voir l'événement » qui émet `open`.
+ * titre, date + lieu, bouton « Voir l'événement » vers sa page (`/evenements/<id>/`).
  */
 import { computed } from 'vue';
 
+import { routeNames } from '@/router';
 import { useDataStore } from '@/stores/data';
 import { content, format, ui } from '@/utils/content';
 import { resolveEventStatus } from '@/utils/helpers';
@@ -18,14 +19,13 @@ interface Props {
 
 const dataStore = useDataStore();
 const props = defineProps<Props>();
-const emit = defineEmits<{ open: [] }>();
 
 /** Logo de l'organisateur, utilisé quand l'événement n'a pas d'image. */
 const organizerLogo = computed(() =>
   props.event.image ? undefined : dataStore.getOrganizerLogo(props.event)
 );
 
-const status = computed<EventStatus>(() => resolveEventStatus(props.event));
+const status = computed<EventStatus>(() => resolveEventStatus(props.event, dataStore.today));
 /** Badge de statut (aucun pour un événement ouvert). */
 const statusLabel = computed(() =>
   status.value === 'open' ? '' : ui.events.status[status.value]
@@ -38,6 +38,7 @@ const longDate = computed(() =>
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+    timeZone: 'UTC',
   })
 );
 /** Lieu affiché : rien si l'adresse est inconnue ou réduite à la ville. */
@@ -70,9 +71,9 @@ const address = computed(() =>
           {{ address }}
         </span>
       </div>
-      <button type="button" class="btn-red btn-sm mt-auto" :aria-label="format(ui.events.viewOf, { title: event.title })" @click="emit('open')">
+      <RouterLink :to="{ name: routeNames.EventDetail, params: { slug: event.id } }" class="btn-red btn-sm mt-auto" :aria-label="format(ui.events.viewOf, { title: event.title })">
         {{ ui.events.view }}
-      </button>
+      </RouterLink>
     </div>
   </article>
 </template>

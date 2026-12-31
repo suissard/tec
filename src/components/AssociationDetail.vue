@@ -1,13 +1,11 @@
 <script setup lang="ts">
 /**
- * Fiche détaillée d'une association (contenu de la modale globale, size `xl`).
- * Affiche logo, présentation, jeux (lecture seule), catégorie et liens utiles.
- * La fermeture passe par `useModal().close()` (Échap / voile gérés par ModalHost).
+ * Fiche d'une association, contenu de sa page (`/associations/<id>/`) :
+ * logo, présentation, jeux (lecture seule), catégorie et liens utiles.
  */
 import { computed } from 'vue';
 
 import TagInput from '@/components/ui/TagInput.vue';
-import { useModal } from '@/composables/useModal';
 import { LOGO_PLACEHOLDER } from '@/utils/constants';
 import { format, ui } from '@/utils/content';
 import { capitalize } from '@/utils/helpers';
@@ -18,18 +16,9 @@ import type { Association, AssociationSocial } from '@/types';
 interface Props {
   /** Association détaillée */
   association: Association;
-  /** Titre affiché dans l'en-tête de `ModalHost` (prop absorbée) */
-  title?: string;
-  /** Taille de la modale (pilotée par `ModalHost`, absorbée ici) */
-  size?: 'md' | 'xl';
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  title: undefined,
-  size: 'xl',
-});
-
-const { close } = useModal();
+const props = defineProps<Props>();
 
 /** Jeux déclarés par l'association (chaîne CSV du JSON). */
 const games = computed(() =>
@@ -77,7 +66,7 @@ function onLogoError(event: Event): void {
         @error="onLogoError"
       />
       <div class="min-w-0">
-        <h3 class="font-bebas text-3xl text-white leading-tight">{{ association.name }}</h3>
+        <h1 class="font-bebas text-3xl text-white leading-tight">{{ association.name }}</h1>
         <p class="mt-1 text-xs uppercase tracking-wider text-brand-red-light">
           {{ capitalize(association.category) }}
         </p>
@@ -87,25 +76,25 @@ function onLogoError(event: Event): void {
 
     <!-- Description -->
     <section :aria-label="ui.associations.presentation">
-      <h4 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300">
+      <h2 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300">
         {{ ui.associations.presentation }}
-      </h4>
+      </h2>
       <p class="mt-2 text-sm text-gray-400 leading-relaxed">{{ association.description }}</p>
     </section>
 
     <!-- Jeux pratiqués (lecture seule) -->
     <section v-if="games.length > 0" :aria-label="ui.associations.games">
-      <h4 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300 mb-2">
+      <h2 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300 mb-2">
         {{ ui.associations.games }}
-      </h4>
+      </h2>
       <TagInput :model-value="games" :readonly="true" placeholder="" />
     </section>
 
     <!-- Liens utiles -->
     <section v-if="hasLinks" :aria-label="ui.associations.links">
-      <h4 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300 mb-2">
+      <h2 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300 mb-2">
         {{ ui.associations.links }}
-      </h4>
+      </h2>
       <ul v-if="websiteUrl || association.email" class="grid gap-2 sm:grid-cols-2">
         <li v-if="websiteUrl">
           <a
@@ -150,16 +139,5 @@ function onLogoError(event: Event): void {
         </li>
       </ul>
     </section>
-
-    <!-- Fermeture -->
-    <div class="flex justify-end border-t border-brand-card-border pt-5">
-      <button
-        type="button"
-        class="rounded-xl border border-brand-card-border px-6 py-2.5 text-sm font-rajdhani font-bold uppercase tracking-wider text-gray-300 hover:text-white hover:border-brand-red/60 transition-colors focus-visible:outline-none"
-        @click="close()"
-      >
-        {{ ui.common.close }}
-      </button>
-    </div>
   </div>
 </template>

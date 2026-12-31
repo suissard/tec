@@ -2,20 +2,18 @@
 /**
  * Page Associations — annuaire filtrable du réseau :
  * recherche textuelle, filtres jeux / villes (sélection multiple),
- * pagination (12 par page) et fiche détaillée en modale.
+ * pagination (12 par page) et lien vers la fiche.
  * Les filtres actifs sont synchronisés avec l'URL (débouncés).
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import AssociationCard from '@/components/AssociationCard.vue';
-import AssociationDetailModal from '@/components/AssociationDetailModal.vue';
 import CategoryFilter, { type CategoryOption } from '@/components/CategoryFilter.vue';
 import Pagination from '@/components/Pagination.vue';
 import SearchInput from '@/components/SearchInput.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import RichText from '@/components/ui/RichText.vue';
-import { useModal } from '@/composables/useModal';
 import { routeNames } from '@/router';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
@@ -29,7 +27,6 @@ const URL_DEBOUNCE_MS = 300;
 
 const dataStore = useDataStore();
 const appStore = useAppStore();
-const modal = useModal();
 const route = useRoute();
 const router = useRouter();
 
@@ -172,11 +169,6 @@ function resetFilters(): void {
   page.value = 1;
 }
 
-/* --------------------------------------------------------------- modales */
-function openAssociationDetail(association: Association): void {
-  modal.open(AssociationDetailModal, { title: association.name, association, size: 'xl' });
-}
-
 /* --------------------------------------------------------------- cycle */
 onMounted(async () => {
   readQueryFromUrl();
@@ -291,7 +283,6 @@ onMounted(async () => {
               :key="association.id"
               v-reveal="index"
               :association="association"
-              @open="openAssociationDetail(association)"
             />
           </div>
 

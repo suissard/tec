@@ -10,14 +10,17 @@ import { content } from '@/utils/content';
  * Résout le statut affichable d'un événement (statut explicite, date ou jauge).
  *
  * @param event Événement à évaluer
- * @param today Date de référence (défaut : aujourd'hui)
+ * @param today Date de référence, `Date` ou AAAA-MM-JJ (défaut : aujourd'hui)
  * @returns `'open' | 'full' | 'cancelled' | 'past'`
  * @example
  * resolveEventStatus({ date: '2020-01-01', ... } as EventItem); // 'past'
  */
-export function resolveEventStatus(event: EventItem, today = new Date()): EventStatus {
+export function resolveEventStatus(
+  event: EventItem,
+  today: Date | string = new Date()
+): EventStatus {
   if (event.status) return event.status;
-  const isoToday = today.toISOString().slice(0, 10);
+  const isoToday = typeof today === 'string' ? today : today.toISOString().slice(0, 10);
   if (event.date < isoToday) return 'past';
   if (
     typeof event.maxParticipants === 'number' &&

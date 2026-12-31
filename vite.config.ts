@@ -4,7 +4,6 @@ import { fileURLToPath, URL } from 'node:url';
 
 import { defineConfig, type Plugin } from 'vite';
 import vue from '@vitejs/plugin-vue';
-import sitemap from 'vite-plugin-sitemap';
 
 import { validateContent } from './src/utils/contentSchema';
 
@@ -39,15 +38,6 @@ function normalizeBasePath(value: string | undefined): string {
 const BASE_PATH = normalizeBasePath(process.env.VITE_BASE_PATH);
 
 /**
- * Hash routing (`/#/contact`) : obligatoire sur GitHub Pages, qui ne sait pas
- * réécrire les URL profondes vers `index.html` (pas de fallback SPA).
- * `VITE_HASH_ROUTER` force le mode (utile pour un domaine dédié).
- */
-const USE_HASH_ROUTER =
-  process.env.VITE_HASH_ROUTER === 'true' ||
-  (process.env.VITE_HASH_ROUTER !== 'false' && BASE_PATH !== '/');
-
-/**
  * Réécrit les URL absolues du dossier public (`/media/...`) dans le CSS émis.
  *
  * Vite ne préfixe pas `base` sur les `url('/media/…')` écrites à la main dans
@@ -73,16 +63,6 @@ function tecPublicBaseAssets(): Plugin {
           .replace(/url\("\/media\//g, `url("${prefix}/media/`)
           .replace(/url\(\/media\//g, `url(${prefix}/media/`);
       }
-    },
-    // `vite-plugin-sitemap` injecte `<link rel="sitemap" href="/sitemap.xml">`
-    // sans tenir compte du `base` : on corrige après son passage.
-    transformIndexHtml: {
-      order: 'post',
-      handler(html) {
-        if (base === '/') return html;
-        const prefix = base.replace(/\/+$/, '');
-        return html.replace(/href="\/sitemap\.xml"/g, `href="${prefix}/sitemap.xml"`);
-      },
     },
   };
 }
@@ -195,84 +175,8 @@ function tecHtmlTexts(): Plugin {
   };
 }
 
-/**
- * URL canonique du site, transmise à `vite-plugin-sitemap` pour générer
- * `dist/sitemap.xml` et `dist/robots.txt`. Surchargeable (CI, hébergeur,
- * prévisualisation…) via `VITE_SITE_URL`.
- */
-const SITE_URL = (process.env.VITE_SITE_URL || 'https://toulouse-esport-connect.fr').replace(/\/+$/, '');
-
-/**
- * Routes statiques du sitemap — miroir de `src/router/index.ts`
- * (la route 404 `/:pathMatch(.*)*` est volontairement absente).
- */
-const STATIC_ROUTES: readonly string[] = [
-  '/',
-  '/associations',
-  '/evenements',
-  '/qui-sommes-nous',
-  '/services',
-  '/contact',
-  '/mentions-legales',
-  '/benevolat',
-  '/adhesion',
-];
-
-/** Fréquence de changement déclarée par route (`'*'` = valeur par défaut). */
-const CHANGEFREQ: Record<string, string> = {
-  '/': 'weekly',
-  '/associations': 'monthly',
-  '/evenements': 'weekly',
-  '/qui-sommes-nous': 'yearly',
-  '/services': 'monthly',
-  '/contact': 'monthly',
-  '/mentions-legales': 'yearly',
-  '/benevolat': 'monthly',
-  '/adhesion': 'monthly',
-  '*': 'monthly',
-};
-
-/** Priorité déclarée par route, de 0 à 1 (`'*'` = valeur par défaut). */
-const PRIORITY: Record<string, number> = {
-  '/': 1,
-  '/associations': 0.8,
-  '/evenements': 0.8,
-  '/qui-sommes-nous': 0.6,
-  '/services': 0.8,
-  '/contact': 0.5,
-  '/mentions-legales': 0.3,
-  '/benevolat': 0.6,
-  '/adhesion': 0.7,
-  '*': 0.5,
-};
-
-/**
- * Construit les URLs dynamiques du sitemap à partir de `src/data/associations.json` :
- * `/adhesion?asso=<id>` préremplit le formulaire d'adhésion (cf.
- * `AssociationDetailModal` et `AdhesionView`).
- *
- * @returns `string[]` — liste vide si le JSON est illisible (build non bloquant)
- */
-function associationRoutes(): string[] {
-  try {
-    const items = JSON.parse(readFileSync(join(DATA_DIR, 'associations.json'), 'utf8')) as Array<{
-      id?: unknown;
-    }>;
-    return items
-      .map((item) => item.id)
-      .filter((id): id is string => typeof id === 'string' && id.length > 0)
-      .map((id) => `/adhesion?asso=${encodeURIComponent(id)}`);
-  } catch (error) {
-    console.warn(
-      '[sitemap] src/data/associations.json illisible — routes dynamiques ignorées :',
-      error instanceof Error ? error.message : error
-    );
-    return [];
-  }
-}
-
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   base: BASE_PATH,
   plugins: [
     vue(),
@@ -280,23 +184,6 @@ export default defineConfig({
     tecHtmlTexts(),
     tecDataAssets(),
     tecPublicBaseAssets(),
-    sitemap({
-      hostname: SITE_URL,
-      // Préfixe les URL du sitemap/robots pour un déploiement en sous-chemin.
-      basePath: BASE_PATH === '/' ? '' : BASE_PATH.replace(/\/+$/, ''),
-      // `/` est déjà détecté par le plugin (scan de `dist/index.html`) :
-      // ne pas le redéclarer ici, sinon il apparaîtrait deux fois.
-      // En hash routing, les URL profondes n'existent pas côté serveur : seul
-      // `/` est indexable.
-      dynamicRoutes: USE_HASH_ROUTER
-        ? []
-        : [...STATIC_ROUTES.filter((route) => route !== '/'), ...associationRoutes()],
-      changefreq: CHANGEFREQ,
-      priority: PRIORITY,
-      // Génère `dist/sitemap.xml` + `dist/robots.txt` (et écrase les copies
-      // statiques de `public/`, utilisées comme repli en `vite dev`).
-      generateRobotsTxt: true,
-    }),
   ],
   resolve: {
     alias: {
@@ -307,7 +194,10 @@ export default defineConfig({
     devSourcemap: true,
   },
   build: {
-    cssCodeSplit: true,
+    // Une seule feuille de style : les pages générées sont mises en forme avant
+    // le chargement du JavaScript.
+    cssCodeSplit: false,
+    copyPublicDir: !isSsrBuild,
     sourcemap: true,
     rollupOptions: {
       output: {
@@ -327,4 +217,4 @@ export default defineConfig({
     port: 3000,
     open: true,
   },
-});
+}));

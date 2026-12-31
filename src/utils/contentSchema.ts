@@ -24,6 +24,7 @@ export const ROUTE_KEYS = [
   'Services',
   'Contact',
   'Legal',
+  'Privacy',
   'Volunteer',
   'Adhesion',
   'NotFound',
@@ -232,7 +233,7 @@ const legalPage = z.strictObject({
   sections: z
     .array(
       z.strictObject({
-        /** Ancre de la section (`/mentions-legales#<id>`) */
+        /** Ancre de la section (`/mentions-legales/#<id>`) */
         id: z.string().regex(/^[\w-]+$/, 'Identifiant sans espace ni accent'),
         title: text,
         intro: text.optional(),
@@ -250,6 +251,13 @@ const legalPage = z.strictObject({
     manageButton: text,
     note: text,
   }),
+});
+
+const privacyPage = z.strictObject({
+  meta,
+  hero,
+  /** Sections de `legal.sections` affichées sur cette page plutôt que dans les mentions légales */
+  sectionIds: z.array(text).min(1),
 });
 
 const volunteerPage = z.strictObject({
@@ -312,6 +320,8 @@ const uiTexts = z.strictObject({
     notifications: text,
     dismissNotification: template('message'),
     documentTitle: template('title'),
+    home: text,
+    breadcrumbNav: text,
   }),
   header: z.strictObject({
     mainNav: text,
@@ -374,7 +384,16 @@ const uiTexts = z.strictObject({
   about: z.strictObject({ portraitAlt: template('name'), partnersCarousel: text }),
   home: z.strictObject({ discoverAssociation: template('name') }),
   legal: z.strictObject({ summaryNav: text }),
+  /** Titres et descriptions des fiches pour Google */
+  seo: z.strictObject({
+    associationTitle: template('name'),
+    associationDescription: template('name', 'description'),
+    eventTitle: template('title', 'date'),
+    eventDescription: template('title', 'date', 'description'),
+  }),
   associations: z.strictObject({
+    breadcrumb: text,
+    backToList: text,
     logoAlt: template('name'),
     games: text,
     viewDetails: text,
@@ -396,6 +415,8 @@ const uiTexts = z.strictObject({
     pagination: text,
   }),
   events: z.strictObject({
+    breadcrumb: text,
+    backToList: text,
     months: z.array(text).length(12),
     status: z.strictObject({ open: text, full: text, cancelled: text, past: text }),
     view: text,
@@ -652,6 +673,7 @@ export const contentSchema = z.strictObject({
     associations: associationsPage,
     contact: contactPage,
     legal: legalPage,
+    privacy: privacyPage,
     volunteer: volunteerPage,
     adhesion: adhesionPage,
     notFound: notFoundPage,

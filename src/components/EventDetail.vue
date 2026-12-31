@@ -1,11 +1,11 @@
 <script setup lang="ts">
 /**
- * Fiche détaillée d'un événement (contenu de la modale globale, size `xl`).
- * Statut, dates, lieu, jauge de places et inscription externe.
+ * Fiche d'un événement, contenu de sa page (`/evenements/<id>/`) :
+ * statut, dates, lieu, jauge de places et inscription externe.
  */
 import { computed } from 'vue';
 
-import { useModal } from '@/composables/useModal';
+import { routeNames } from '@/router';
 import { useDataStore } from '@/stores/data';
 import { IMAGE_PLACEHOLDER } from '@/utils/constants';
 import { format, plural, ui } from '@/utils/content';
@@ -16,19 +16,11 @@ import type { EventItem, EventStatus } from '@/types';
 interface Props {
   /** Événement détaillé */
   event: EventItem;
-  /** Titre affiché dans l'en-tête de `ModalHost` (prop absorbée) */
-  title?: string;
-  /** Taille de la modale (pilotée par `ModalHost`, absorbée ici) */
-  size?: 'md' | 'xl';
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  title: undefined,
-  size: 'xl',
-});
+const props = defineProps<Props>();
 
 const dataStore = useDataStore();
-const { close } = useModal();
 
 const STATUS_CLASSES: Record<EventStatus, string> = {
   open: 'bg-[#0b2a20] text-emerald-400 border-emerald-500/40',
@@ -37,7 +29,7 @@ const STATUS_CLASSES: Record<EventStatus, string> = {
   past: 'bg-[#26262b] text-gray-300 border-white/20',
 };
 
-const status = computed<EventStatus>(() => resolveEventStatus(props.event));
+const status = computed<EventStatus>(() => resolveEventStatus(props.event, dataStore.today));
 
 /** Logo de l'organisateur, utilisé quand l'événement n'a pas d'image. */
 const organizerLogo = computed(() =>
@@ -96,12 +88,6 @@ function onImageError(event: Event): void {
     img.src = IMAGE_PLACEHOLDER;
   }
 }
-
-/** Ouvre le formulaire d'inscription externe dans un nouvel onglet. */
-function register(): void {
-  if (!canRegister.value) return;
-  window.open(registrationUrl.value, '_blank', 'noopener,noreferrer');
-}
 </script>
 
 <template>
@@ -131,7 +117,7 @@ function register(): void {
     </div>
 
     <div>
-      <h3 class="font-bebas text-2xl sm:text-3xl text-white leading-tight">{{ event.title }}</h3>
+      <h1 class="font-bebas text-2xl sm:text-3xl text-white leading-tight">{{ event.title }}</h1>
       <p class="mt-1 text-xs uppercase tracking-wider text-brand-red-light">
         {{ event.category }}
       </p>
@@ -187,38 +173,31 @@ function register(): void {
 
     <!-- Description -->
     <section :aria-label="ui.events.descriptionLabel">
-      <h4 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300">
+      <h2 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300">
         {{ ui.events.programTitle }}
-      </h4>
+      </h2>
       <p class="mt-2 text-sm text-gray-400 leading-relaxed">{{ event.description }}</p>
     </section>
 
     <!-- Actions -->
     <div class="flex flex-wrap gap-3 border-t border-brand-card-border pt-5">
-      <button
+      <a
         v-if="canRegister"
-        type="button"
+        :href="registrationUrl"
+        target="_blank"
+        rel="noopener noreferrer"
         class="inline-flex items-center justify-center rounded-xl bg-brand-red px-6 py-2.5 text-sm font-rajdhani font-bold uppercase tracking-wider text-white glow-red-sm hover:bg-brand-red-hover transition-colors focus-visible:outline-none"
         :aria-label="format(ui.events.registerTo, { title: event.title })"
-        @click="register()"
       >
         {{ ui.events.register }}
-      </button>
+      </a>
       <RouterLink
         v-else
-        to="/contact"
+        :to="{ name: routeNames.Contact }"
         class="inline-flex items-center justify-center rounded-xl border border-brand-red/60 px-6 py-2.5 text-sm font-rajdhani font-bold uppercase tracking-wider text-brand-red-light hover:bg-brand-red/10 transition-colors focus-visible:outline-none"
-        @click="close()"
       >
         {{ ui.events.askInfo }}
       </RouterLink>
-      <button
-        type="button"
-        class="rounded-xl border border-brand-card-border px-6 py-2.5 text-sm font-rajdhani font-bold uppercase tracking-wider text-gray-300 hover:text-white hover:border-brand-red/60 transition-colors focus-visible:outline-none"
-        @click="close()"
-      >
-        {{ ui.common.close }}
-      </button>
     </div>
   </div>
 </template>

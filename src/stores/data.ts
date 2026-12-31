@@ -13,6 +13,11 @@ export interface OrganizerLogo {
   onDark: boolean;
 }
 
+/** Date du jour au format AAAA-MM-JJ. */
+function isoToday(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
 /** Normalise une chaîne pour la recherche (minuscules + sans accents). */
 function normalize(value: string): string {
   return value
@@ -29,6 +34,8 @@ function normalize(value: string): string {
  */
 export const useDataStore = defineStore('data', () => {
   /* ---------------------------------------------------------------- state */
+  /** Date du jour (AAAA-MM-JJ) : sépare les événements à venir des passés. */
+  const today = ref(isoToday());
   const associations = ref<Association[]>([]);
   const events = ref<EventItem[]>([]);
   const news = ref<NewsItem[]>([]);
@@ -55,13 +62,22 @@ export const useDataStore = defineStore('data', () => {
   );
 
   /**
-   * Vrai quand les 3 jeux de données sont chargés (utilisé comme cache).
+   * Vrai quand associations et événements sont chargés (utilisé comme cache).
+   * Les pages générées les contiennent déjà : rien n'est alors retéléchargé.
    *
    * @returns `ComputedRef<boolean>`
    */
-  const isLoaded = computed(
-    () => associations.value.length > 0 && events.value.length > 0 && news.value.length > 0
-  );
+  const isLoaded = computed(() => associations.value.length > 0 && events.value.length > 0);
+
+  /**
+   * Récupère un événement par son identifiant (`id` du JSON).
+   *
+   * @param slug Identifiant de l'événement
+   * @returns L'événement trouvé, ou `undefined`
+   */
+  function getEventBySlug(slug: string): EventItem | undefined {
+    return events.value.find((event) => event.id === slug);
+  }
 
   /**
    * Récupère une association par son identifiant ("slug" = id dans le JSON).
@@ -102,8 +118,7 @@ export const useDataStore = defineStore('data', () => {
    * @returns Liste triée des événements à venir
    */
   function getUpcomingEvents(limit?: number): EventItem[] {
-    const today = new Date().toISOString().slice(0, 10);
-    const upcoming = sortedEvents.value.filter((event) => event.date >= today);
+    const upcoming = sortedEvents.value.filter((event) => event.date >= today.value);
     return limit !== undefined ? upcoming.slice(0, limit) : upcoming;
   }
 
@@ -150,6 +165,11 @@ export const useDataStore = defineStore('data', () => {
   }
 
   /* -------------------------------------------------------------- actions */
+  /** Remet la date du jour à l'heure du visiteur. */
+  function refreshToday(): void {
+    today.value = isoToday();
+  }
+
   /**
    * Charge en parallèle les 3 JSON métier (associations, événements, actualités).
    * Sans effet si les données sont déjà en cache, sauf `options.force`.
@@ -200,6 +220,8 @@ export const useDataStore = defineStore('data', () => {
   }
 
   return {
+    today,
+    refreshToday,
     associations,
     events,
     news,
@@ -209,6 +231,7 @@ export const useDataStore = defineStore('data', () => {
     sortedNews,
     isLoaded,
     getAssociationBySlug,
+    getEventBySlug,
     getOrganizerLogo,
     getUpcomingEvents,
     getLatestNews,

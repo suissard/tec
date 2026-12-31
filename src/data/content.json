@@ -2,7 +2,7 @@
   "site": {
     "locale": "fr-FR",
     "name": "Toulouse Esport Connect",
-    "homeDocumentTitle": "Toulouse Esport Connect – Le réseau des associations esport toulousaines",
+    "homeDocumentTitle": "Esport à Toulouse : le réseau des associations | Toulouse Esport Connect",
     "defaultDescription": "Toulouse Esport Connect fédère et accompagne les associations, joueurs, créateurs et acteurs locaux pour développer l'écosystème de l'esport dans la Ville Rose.",
     "socials": [
       { "icon": "x", "url": "https://x.com/toulouseec__", "label": "Suivre TEC sur X" },
@@ -62,12 +62,12 @@
       "copyright": "Toulouse Esport Connect · Tous droits réservés",
       "legalLinks": [
         { "label": "Mentions légales", "route": "Legal" },
-        { "label": "Politique de confidentialité", "route": "Legal", "hash": "rgpd" }
+        { "label": "Politique de confidentialité", "route": "Privacy" }
       ]
     },
     "cookieBanner": {
       "title": "Cookies et mesures d'audience",
-      "text": "Nous utilisons des cookies pour mesurer l'audience du site et améliorer votre expérience. Aucune donnée personnelle n'est vendue à des tiers. [En savoir plus](/mentions-legales#cookies)",
+      "text": "Nous utilisons des cookies pour mesurer l'audience du site et améliorer votre expérience. Aucune donnée personnelle n'est vendue à des tiers. [En savoir plus](/confidentialite/#cookies)",
       "customize": "Personnaliser",
       "decline": "Refuser",
       "accept": "Tout accepter"
@@ -85,7 +85,9 @@
       "dialog": "Fenêtre de dialogue",
       "notifications": "Notifications",
       "dismissNotification": "Fermer la notification : {message}",
-      "documentTitle": "{title} | TEC"
+      "documentTitle": "{title} | Toulouse Esport Connect",
+      "home": "Accueil",
+      "breadcrumbNav": "Fil d’Ariane"
     },
     "header": {
       "mainNav": "Navigation principale",
@@ -148,7 +150,15 @@
     "about": { "portraitAlt": "Portrait de {name}", "partnersCarousel": "Logos des partenaires" },
     "home": { "discoverAssociation": "Découvrir {name}" },
     "legal": { "summaryNav": "Sommaire des mentions légales" },
+    "seo": {
+      "associationTitle": "{name}, association esport",
+      "associationDescription": "{name} : {description}",
+      "eventTitle": "{title}, {date}",
+      "eventDescription": "{title}, le {date} à Toulouse. {description}"
+    },
     "associations": {
+      "breadcrumb": "Associations",
+      "backToList": "Toutes les associations",
       "logoAlt": "Logo de {name}",
       "games": "Jeux pratiqués",
       "viewDetails": "Voir la fiche",
@@ -170,6 +180,8 @@
       "pagination": "Pagination des associations"
     },
     "events": {
+      "breadcrumb": "Événements",
+      "backToList": "Tous les événements",
       "months": ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"],
       "status": { "open": "Inscriptions ouvertes", "full": "Complet", "cancelled": "Annulé", "past": "Terminé" },
       "view": "Voir l’événement",
@@ -247,7 +259,7 @@
     },
     "terms": {
       "label": "J’accepte les conditions d’utilisation et la politique de confidentialité",
-      "details": "Consultez les [conditions d’utilisation](/mentions-legales#cgu)."
+      "details": "Consultez les [conditions d’utilisation](/mentions-legales/#cgu)."
     },
     "contact": {
       "formLabel": "Formulaire de contact",
@@ -404,8 +416,8 @@
   "pages": {
     "home": {
       "meta": {
-        "title": "Accueil",
-        "description": "Toulouse Esport Connect fédère et accompagne les associations, joueurs, créateurs et acteurs locaux pour développer l'écosystème de l'esport dans la Ville Rose."
+        "title": "Esport à Toulouse : le réseau des associations",
+        "description": "Toulouse Esport Connect fédère les associations esport de Toulouse et d’Occitanie. Découvrez les clubs, l’agenda des tournois et rejoignez le réseau."
       },
       "hero": {
         "titleLines": ["Fédérer", "l’esport", "à Toulouse"],
@@ -426,8 +438,8 @@
 
     "about": {
       "meta": {
-        "title": "Qui sommes-nous ?",
-        "description": "Qui sommes-nous ? Découvrez Toulouse Esport Connect, association loi 1901 fédérant l'écosystème esport toulousain."
+        "title": "Association esport à Toulouse",
+        "description": "Qui se cache derrière Toulouse Esport Connect ? Découvrez l’équipe, la mission et les partenaires de l’association qui fédère l’esport toulousain."
       },
       "hero": {
         "eyebrow": "Toulouse Esport Connect",
@@ -457,21 +469,21 @@
           {
             "name": "Julien Fontanilles Paltou",
             "role": "Président / Fondateur",
-            "photo": "/media/team/julien-paltou.jpg",
+            "photo": "/media/team/julien-paltou.webp",
             "bio": "Vision stratégique et développement de l'association",
             "quote": "Je crée les synergies entre les adhérents, je dialogue avec les acteurs institutionnels et je développe les partenariats pour faire vivre l'esport toulousain."
           },
           {
             "name": "Ronan Delbos",
             "role": "Trésorier",
-            "photo": "/media/team/roro.jpg",
+            "photo": "/media/team/roro.webp",
             "bio": "Organisation et logistique des événements",
             "quote": "Je trouve des lieux adaptés à l'organisation de nos événements et j'en coordonne toute la logistique."
           },
           {
             "name": "Cyrielle Stocker",
             "role": "Secrétaire",
-            "photo": "/media/team/cyrielle-stocker.jpg",
+            "photo": "/media/team/cyrielle-stocker.webp",
             "bio": "Administration de l'association",
             "quote": "Mon objectif est d'aider les associations à se structurer, de les outiller et de les accompagner dans leurs démarches administratives."
           }
@@ -495,8 +507,8 @@
 
     "services": {
       "meta": {
-        "title": "Nos activités",
-        "description": "Animation esport, tournoi esport et sensibilisation : Toulouse Esport Connect accompagne les mairies, écoles, entreprises et associations dans leurs projets esport."
+        "title": "Organisation d'événements esport à Toulouse",
+        "description": "Animation, tournoi ou sensibilisation esport à Toulouse et en Occitanie : nous accompagnons mairies, écoles et entreprises. Demandez votre devis."
       },
       "hero": {
         "eyebrow": "Toulouse Esport Connect",
@@ -619,8 +631,8 @@
 
     "events": {
       "meta": {
-        "title": "Événements",
-        "description": "Agenda des tournois, LAN et événements esport organisés par le réseau TEC à Toulouse et en Occitanie."
+        "title": "Événements esport à Toulouse : tournois et LAN",
+        "description": "Agenda des événements esport à Toulouse et en Occitanie : tournois, LAN et soirées des associations locales. Trouvez une date et inscrivez-vous."
       },
       "hero": {
         "title": "Les événements toulousains",
@@ -685,8 +697,8 @@
 
     "associations": {
       "meta": {
-        "title": "Associations",
-        "description": "Découvrez les associations esport, versus fighting et rétro gaming du réseau Toulouse Esport Connect."
+        "title": "Associations esport de Toulouse et d'Occitanie",
+        "description": "Annuaire des associations esport de Toulouse et d’Occitanie : clubs, jeux de combat, LAN et tournois. Trouvez la vôtre et contactez-la directement."
       },
       "hero": {
         "title": "Associations",
@@ -711,7 +723,7 @@
     "contact": {
       "meta": {
         "title": "Contact",
-        "description": "Contactez le bureau de Toulouse Esport Connect pour toute question, partenariat ou collaboration."
+        "description": "Une question, un partenariat ou un projet esport à Toulouse ou en Occitanie ? Écrivez au bureau de Toulouse Esport Connect avec notre formulaire."
       },
       "hero": {
         "title": "Nous contacter",
@@ -772,12 +784,12 @@
     "legal": {
       "meta": {
         "title": "Mentions légales",
-        "description": "Mentions légales, statut de l’association et politique de confidentialité de Toulouse Esport Connect."
+        "description": "Mentions légales du site de Toulouse Esport Connect, association loi 1901 : éditeur, hébergeur, propriété intellectuelle et conditions d’utilisation."
       },
       "hero": {
         "eyebrow": "Informations",
         "title": "Mentions légales",
-        "subtitle": "Statut de l'association, hébergement, cookies et traitement des données personnelles de Toulouse Esport Connect."
+        "subtitle": "Statut de l'association, hébergement et conditions d’utilisation du site de Toulouse Esport Connect."
       },
       "summaryTitle": "Sommaire",
       "printButton": "Imprimer cette page",
@@ -877,10 +889,22 @@
       }
     },
 
+    "privacy": {
+      "meta": {
+        "title": "Politique de confidentialité",
+        "description": "Quelles données Toulouse Esport Connect recueille, pourquoi, combien de temps, et comment exercer vos droits. Cookies : faites votre choix à tout moment."
+      },
+      "hero": {
+        "eyebrow": "Informations",
+        "title": "Politique de confidentialité",
+        "subtitle": "Vos données personnelles et les cookies sur le site de Toulouse Esport Connect."
+      },
+      "sectionIds": ["rgpd", "cookies"]
+    },
     "volunteer": {
       "meta": {
-        "title": "Devenir bénévole",
-        "description": "Devenez bénévole de Toulouse Esport Connect et donnez un coup de main à l'écosystème esport toulousain."
+        "title": "Devenir bénévole esport à Toulouse",
+        "description": "Devenez bénévole esport à Toulouse : événementiel, communication, logistique… Proposez votre aide à Toulouse Esport Connect avec notre formulaire."
       },
       "hero": {
         "eyebrow": "Bénévolat",
@@ -904,8 +928,8 @@
 
     "adhesion": {
       "meta": {
-        "title": "Adhésion",
-        "description": "Rejoignez le réseau Toulouse Esport Connect : adhésion des particuliers, clubs, associations et partenaires."
+        "title": "Adhérer au réseau esport toulousain",
+        "description": "Rejoignez le réseau esport de Toulouse et d’Occitanie : adhésion pour les particuliers, les clubs et les associations. Choisissez votre formule en ligne."
       },
       "hero": {
         "eyebrow": "Adhésion",

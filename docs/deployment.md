@@ -121,6 +121,20 @@ add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: htt
 }
 ```
 
+### Adresses et pages générées
+
+`npm run build` écrit un fichier HTML complet par page (`scripts/prerender.mjs`) :
+pages du site, une fiche par association (`/associations/<id>/`) et par événement
+(`/evenements/<id>/`), `404.html`, `sitemap.xml` et `robots.txt`. Aucune
+réécriture serveur n'est nécessaire. Ajouter une fiche dans `src/data/*.json`
+suffit à créer sa page au déploiement suivant.
+
+Titres et descriptions : `pages.<page>.meta` et `ui.seo` dans
+`src/data/content.json` ; balises et données structurées : `src/utils/pageSeo.ts`.
+
+⚠️ La variable de dépôt `HASH_ROUTER` ne doit pas valoir `true`, sinon le site
+revient aux adresses en `/#/…`, invisibles pour Google.
+
 ### GitHub Pages
 
 Le workflow [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)

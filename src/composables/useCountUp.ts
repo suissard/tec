@@ -9,15 +9,18 @@ import { computed, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } fro
  * @param targets Valeurs cibles
  * @param trigger Déclencheur (ex. `isIntersecting` d'un observer)
  * @param duration Durée de l'animation (ms). Défaut : 1500
- * @returns Valeurs courantes, à 0 tant que l'animation n'a pas démarré
+ * @returns Valeurs courantes, égales aux cibles hors animation
  */
 export function useCountUp(
   targets: () => number[],
   trigger: Ref<boolean>,
   duration = 1500
 ): ComputedRef<number[]> {
-  /** Avancement adouci, de 0 à 1 */
-  const eased = ref(0);
+  /**
+   * Avancement adouci, de 0 à 1. Vaut 1 avant l'animation : sans défilement ni
+   * JavaScript (Google, aperçus), c'est la vraie valeur qui est lue, pas 0.
+   */
+  const eased = ref(1);
   let animationFrame = 0;
 
   function start(): void {
@@ -26,6 +29,7 @@ export function useCountUp(
       return;
     }
 
+    eased.value = 0;
     const startTime = performance.now();
     const tick = (now: number): void => {
       const progress = Math.min((now - startTime) / duration, 1);

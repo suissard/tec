@@ -1,5 +1,7 @@
 import type { Directive } from 'vue';
 
+import { hydration } from '@/utils/hydration';
+
 /** Décalage entre deux éléments d'une même série (ms). */
 const STAGGER_MS = 60;
 /** Rang maximal pris en compte : au-delà, pas d'attente supplémentaire. */
@@ -35,6 +37,8 @@ function getObserver(): IntersectionObserver {
 export const vReveal: Directive<HTMLElement, number | undefined> = {
   mounted(el, { value }) {
     if (typeof IntersectionObserver === 'undefined') return;
+    // Page déjà affichée : ne pas faire disparaître ce qui est à l'écran.
+    if (hydration.active && el.getBoundingClientRect().top < window.innerHeight) return;
     if (value) {
       el.style.setProperty('--reveal-delay', `${Math.min(value, MAX_STAGGER_INDEX) * STAGGER_MS}ms`);
     }

@@ -14,7 +14,7 @@ concurrency:
 env:
   # Mêmes valeurs que la CI : site servi à la racine du domaine dédié.
   VITE_BASE_PATH: '/'
-  VITE_HASH_ROUTER: ${{ vars.HASH_ROUTER || 'true' }}
+  VITE_HASH_ROUTER: ${{ vars.HASH_ROUTER || 'false' }}
   VITE_SITE_URL: 'https://toulouse-esport-connect.fr'
   # Cible de déploiement : `github-pages` (défaut), `netlify` ou `vercel`.
   # ⚠️ Le contexte `secrets` n'est PAS autorisé dans un `if` : on utilise donc

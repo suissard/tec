@@ -2,12 +2,11 @@
 /**
  * Page Événements — agenda à onglets (à venir / passés / par catégorie)
  * avec filtres communs (recherche, catégorie, plage de dates),
- * pagination 12 par page et fiche détaillée en modale.
+ * pagination 12 par page et lien vers la fiche.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 
 import EventCard from '@/components/EventCard.vue';
-import EventDetailModal from '@/components/EventDetailModal.vue';
 import SearchInput from '@/components/SearchInput.vue';
 import Accordion, { type AccordionItem } from '@/components/ui/Accordion.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
@@ -15,7 +14,6 @@ import BaseDatePicker from '@/components/ui/BaseDatePicker.vue';
 import BaseSelect, { type SelectOption } from '@/components/ui/BaseSelect.vue';
 import Pagination from '@/components/Pagination.vue';
 import RichText from '@/components/ui/RichText.vue';
-import { useModal } from '@/composables/useModal';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
 import { format, pages, splitHighlight, ui } from '@/utils/content';
@@ -46,10 +44,7 @@ const PAGE_SIZE = 12;
 
 const dataStore = useDataStore();
 const appStore = useAppStore();
-const modal = useModal();
 
-/** Jour courant (ISO) figé au montage : découpe « à venir » / « passé ». */
-const todayIso = new Date().toISOString().slice(0, 10);
 
 /* --------------------------------------------------------- état & filtres */
 const activeTab = ref<EventTab>('upcoming');
@@ -105,14 +100,14 @@ const baseFiltered = computed<EventItem[]>(() => {
 /** Onglet « À venir » : date >= aujourd'hui et non annulé (tri croissant). */
 const upcoming = computed<EventItem[]>(() =>
   baseFiltered.value
-    .filter((event) => event.date >= todayIso && event.status !== 'cancelled')
+    .filter((event) => event.date >= dataStore.today && event.status !== 'cancelled')
     .sort((a, b) => a.date.localeCompare(b.date))
 );
 
 /** Onglet « Passés » : date < aujourd'hui (tri décroissant). */
 const past = computed<EventItem[]>(() =>
   baseFiltered.value
-    .filter((event) => event.date < todayIso)
+    .filter((event) => event.date < dataStore.today)
     .sort((a, b) => b.date.localeCompare(a.date))
 );
 
@@ -164,11 +159,6 @@ function resetFilters(): void {
   dateStart.value = '';
   dateEnd.value = '';
   page.value = 1;
-}
-
-/* --------------------------------------------------------------- modales */
-function openEventDetail(event: EventItem): void {
-  modal.open(EventDetailModal, { title: event.title, event, size: 'xl' });
 }
 
 /* --------------------------------------------------------------- cycle */
@@ -283,7 +273,6 @@ onMounted(async () => {
           :key="event.id"
           v-reveal="index"
           :event="event"
-          @open="openEventDetail(event)"
         />
       </div>
       <div class="mt-8">
@@ -324,7 +313,6 @@ onMounted(async () => {
               v-for="event in eventsByCategory[item.id ?? ''] ?? []"
               :key="event.id"
               :event="event"
-              @open="openEventDetail(event)"
             />
           </div>
         </template>
