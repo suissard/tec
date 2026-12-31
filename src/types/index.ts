@@ -31,7 +31,7 @@ export interface Association {
 
 /** Réseaux sociaux reconnus sur une fiche association */
 export type SocialNetwork =
-  'discord' | 'instagram' | 'x' | 'linkedin' | 'tiktok' | 'twitch' | 'youtube' | 'facebook';
+  'discord' | 'instagram' | 'x' | 'linkedin' | 'tiktok' | 'twitch' | 'youtube' | 'facebook' | 'bluesky';
 
 /** Lien vers un réseau social d'une association */
 export interface AssociationSocial {
