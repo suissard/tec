@@ -17,8 +17,8 @@
   "navigation": {
     "primary": [
       { "label": "Accueil", "route": "Home" },
-      { "label": "Notre projet", "route": "About" },
-      { "label": "Nos services", "route": "Services" },
+      { "label": "Qui sommes-nous", "route": "About" },
+      { "label": "Nos activités", "route": "Services" },
       { "label": "Événements toulousains", "route": "Events" },
       { "label": "Associations locales", "route": "Associations" }
     ],
@@ -47,8 +47,8 @@
       "quickLinksTitle": "Liens rapides",
       "quickLinks": [
         { "label": "Accueil", "route": "Home" },
-        { "label": "Notre projet", "route": "About" },
-        { "label": "Nos services", "route": "Services" },
+        { "label": "Qui sommes-nous", "route": "About" },
+        { "label": "Nos activités", "route": "Services" },
         { "label": "Événements toulousains", "route": "Events" },
         { "label": "Associations locales", "route": "Associations" },
         { "label": "Adhérer", "route": "Adhesion" },
@@ -466,7 +466,7 @@
             "role": "Trésorier",
             "photo": "/media/team/roro.jpg",
             "bio": "Organisation et logistique des événements",
-            "quote": "Je trouve des lieux adaptés à l'organisation de nos événements et j'en organise toute la logistique."
+            "quote": "Je trouve des lieux adaptés à l'organisation de nos événements et j'en coordonne toute la logistique."
           },
           {
             "name": "Cyrielle Stocker",
@@ -481,7 +481,8 @@
         "eyebrow": "Nos partenaires",
         "title": "Ils nous soutiennent",
         "logos": [
-          { "src": "/media/artefact.webp", "alt": "Artefact", "label": "Artefact - PC gamer reconditionnés", "href": "https://pc-gamer.tech/" }
+          { "src": "/media/artefact.webp", "alt": "Artefact", "label": "Artefact - PC gamer reconditionnés", "href": "https://pc-gamer.tech/" },
+          { "src": "/media/madpc.webp", "alt": "MadPC", "label": "MadPC - Maintenance et sécurité informatique", "href": "https://www.madpc.fr/" }
         ]
       },
       "stats": {
@@ -494,12 +495,12 @@
 
     "services": {
       "meta": {
-        "title": "Nos services",
+        "title": "Nos activités",
         "description": "Animation esport, tournoi esport et sensibilisation : Toulouse Esport Connect accompagne les mairies, écoles, entreprises et associations dans leurs projets esport."
       },
       "hero": {
         "eyebrow": "Toulouse Esport Connect",
-        "title": "Nos services",
+        "title": "Nos activités",
         "subtitle": "Mairie, école, entreprise ou association : nous vous aidons à monter votre projet esport, de l’idée au jour J."
       },
       "audienceLabel": "Idéal pour :",
@@ -533,11 +534,75 @@
           "id": "sensibilisation",
           "icon": "message",
           "title": "Sensibilisation esport",
-          "text": "Un temps d’échange pour comprendre l’esport et en parler simplement, entre jeunes et adultes.",
-          "points": [
-            "Un stand parents-enfants pour ouvrir le dialogue",
-            "Des repères pour une pratique équilibrée",
-            "Une découverte des rôles et des métiers de l’esport"
+          "themes": [
+            {
+              "title": "Santé physique et mentale",
+              "points": [
+                {
+                  "title": "Hygiène de vie",
+                  "text": "Aborder l’importance du sommeil, de l’hydratation et d’une alimentation équilibrée pour maintenir ses performances cognitives."
+                },
+                {
+                  "title": "Prévention physique",
+                  "text": "Expliquer comment éviter les troubles musculo-squelettiques (tendinites, maux de dos), la fatigue oculaire et la sédentarité grâce à l’ergonomie et aux pauses actives."
+                },
+                {
+                  "title": "Gestion des émotions et addiction",
+                  "text": "Apprendre à gérer le stress compétitif, la frustration, l’échec et prévenir les pratiques excessives (gestion du temps d’écran)."
+                }
+              ]
+            },
+            {
+              "title": "Citoyenneté numérique et comportement",
+              "points": [
+                {
+                  "title": "Sensibiliser au cyberharcèlement",
+                  "text": "Lutter contre les comportements toxiques et les discours de haine, et promouvoir le fair-play ainsi que la bienveillance en ligne."
+                },
+                {
+                  "title": "Sécurité en ligne",
+                  "text": "Informer sur la protection des données personnelles, les arnaques (phishing, vol de comptes/skins) et la gestion de son identité numérique."
+                },
+                {
+                  "title": "Prévention des dérives",
+                  "text": "Aborder les risques liés aux paris sportifs illégaux, au dopage (boissons énergisantes, substances) et aux microtransactions abusives (loot boxes)."
+                }
+              ]
+            },
+            {
+              "title": "Éducation, parentalité et orientation",
+              "points": [
+                {
+                  "title": "Dialogue parents-enfants",
+                  "text": "Déconstruire les clichés autour du jeu vidéo pour aider les parents à comprendre la passion de leurs enfants et à fixer un cadre sain."
+                },
+                {
+                  "title": "Découverte des métiers",
+                  "text": "Présenter l’écosystème professionnel au-delà du statut de joueur pro (management, événementiel, arbitrage, streaming, réalisation, marketing, coaching)."
+                },
+                {
+                  "title": "Équilibre vie privée / vie compétitive",
+                  "text": "Insister sur la priorité donnée aux études et le développement de compétences transversales (travail d’équipe, communication, prise de décision rapide)."
+                }
+              ]
+            },
+            {
+              "title": "Inclusion, mixité et RSE",
+              "points": [
+                {
+                  "title": "Mixité et parité",
+                  "text": "Lutter contre le sexisme dans le jeu vidéo et encourager la place des femmes dans les compétitions et les métiers de l’esport."
+                },
+                {
+                  "title": "Handisport et accessibilité",
+                  "text": "Présenter les adaptations matérielles et logicielles permettant aux joueurs en situation de handicap de pratiquer l’esport."
+                },
+                {
+                  "title": "Impact environnemental",
+                  "text": "Sensibiliser à la sobriété numérique (durée de vie du matériel, consommation énergétique des événements et des serveurs)."
+                }
+              ]
+            }
           ],
           "audience": "établissement scolaire, centre de loisirs, mairie, médiathèque."
         }

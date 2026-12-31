@@ -133,8 +133,19 @@ const servicesPage = z.strictObject({
       id: z.string().regex(/^[\w-]+$/, 'Identifiant sans espace ni accent'),
       icon: z.enum(['gamepad', 'trophy', 'message']),
       title: text,
-      text,
-      points: z.array(text).min(1),
+      /** Carte courte : une phrase et une liste */
+      text: text.optional(),
+      points: z.array(text).min(1).optional(),
+      /** Carte détaillée, sur toute la largeur : thèmes et sujets abordés */
+      themes: z
+        .array(
+          z.strictObject({
+            title: text,
+            points: z.array(z.strictObject({ title: text, text })).min(1),
+          })
+        )
+        .min(1)
+        .optional(),
       audience: text,
     })
   ),

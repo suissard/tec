@@ -18,12 +18,13 @@ const contactButton = toLink(texts.contact.button);
     <HeroSection v-bind="texts.hero" />
 
     <!-- Prestations -->
-    <section class="max-w-6xl mx-auto px-4 py-10 md:py-14 grid gap-6 lg:grid-cols-3">
+    <section class="max-w-6xl mx-auto px-4 py-10 md:py-14 grid gap-6 lg:grid-cols-2">
       <article
         v-for="service in texts.items"
         :id="service.id"
         :key="service.id"
         class="glass-card flex flex-col rounded-3xl p-8"
+        :class="{ 'lg:col-span-2': service.themes }"
         :aria-labelledby="`service-${service.id}`"
       >
         <svg
@@ -54,13 +55,33 @@ const contactButton = toLink(texts.contact.button);
         <h2 :id="`service-${service.id}`" class="mt-4 font-bebas text-3xl text-white">
           {{ service.title }}
         </h2>
-        <p class="mt-3 text-sm md:text-base text-gray-400 leading-relaxed">{{ service.text }}</p>
-        <ul class="mt-4 mb-6 space-y-2 text-sm md:text-base text-gray-400 leading-relaxed">
+        <p v-if="service.text" class="mt-3 text-sm md:text-base text-gray-400 leading-relaxed">
+          {{ service.text }}
+        </p>
+        <ul
+          v-if="service.points"
+          class="mt-4 mb-6 space-y-2 text-sm md:text-base text-gray-400 leading-relaxed"
+        >
           <li v-for="point in service.points" :key="point" class="flex gap-3">
             <span class="font-bold text-brand-red-light" aria-hidden="true">–</span>
             <span>{{ point }}</span>
           </li>
         </ul>
+        <div v-if="service.themes" class="mt-6 mb-8 grid gap-x-10 gap-y-8 md:grid-cols-2">
+          <section v-for="(theme, index) in service.themes" :key="theme.title">
+            <h3 class="font-rajdhani text-lg font-bold text-white">
+              <span class="text-brand-red-light">{{ index + 1 }}.</span> {{ theme.title }}
+            </h3>
+            <ul class="mt-3 space-y-3 text-sm text-gray-400 leading-relaxed">
+              <li v-for="point in theme.points" :key="point.text" class="flex gap-3">
+                <span class="font-bold text-brand-red-light" aria-hidden="true">–</span>
+                <span>
+                  <strong class="text-gray-200">{{ point.title }} : </strong>{{ point.text }}
+                </span>
+              </li>
+            </ul>
+          </section>
+        </div>
         <p class="mt-auto border-t border-brand-card-border pt-4 text-sm text-gray-400">
           <strong class="text-gray-200">{{ texts.audienceLabel }}</strong> {{ service.audience }}
         </p>
