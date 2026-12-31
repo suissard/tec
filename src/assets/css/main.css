@@ -536,3 +536,12 @@
 .tec-nav-link.router-link-exact-active {
   color: var(--color-brand-red-light);
 }
+
+/* Accueil sur téléphone : bouton « Rejoindre » lisible sur la photo */
+@media (max-width: 767px) {
+  #hero-join-btn {
+    background: #fff;
+    color: #c10510;
+    border-color: var(--color-brand-red);
+  }
+}

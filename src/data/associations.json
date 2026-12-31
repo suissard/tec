@@ -137,5 +137,23 @@
       { "network": "facebook", "url": "https://www.facebook.com/ToulouseLastStock" }
     ],
     "discord": "https://discord.gg/jQDfnKx"
+  },
+  {
+    "id": "fluky-boys",
+    "name": "Fluky Boys",
+    "category": "événementiel",
+    "description": "Association née d'un groupe d'amis passionnés d'esport. Elle organise des tournois, surtout en ligne, pour que les joueurs amateurs vivent la compétition dans un cadre soigné et convivial.",
+    "logo": "/media/fluky-boys-transparent.webp",
+    "games": "Valorant, League of Legends",
+    "website": "https://www.flukyboys.fr/",
+    "websiteLabel": "flukyboys.fr",
+    "socials": [
+      { "network": "instagram", "url": "https://www.instagram.com/fluky_boys/" },
+      { "network": "x", "url": "https://x.com/FlukyBoys" },
+      { "network": "linkedin", "url": "https://www.linkedin.com/company/fluky-boys" },
+      { "network": "tiktok", "url": "https://www.tiktok.com/@flukyboys" },
+      { "network": "twitch", "url": "https://www.twitch.tv/flukyboys" },
+      { "network": "youtube", "url": "https://www.youtube.com/@FlukyBoys" }
+    ]
   }
 ]

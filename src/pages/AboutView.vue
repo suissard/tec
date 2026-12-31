@@ -7,7 +7,7 @@ import { computed, onMounted } from 'vue';
 
 import HeroSection from '@/components/HeroSection.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
-import ImageCarousel, { type CarouselItem } from '@/components/ui/ImageCarousel.vue';
+import type { CarouselItem } from '@/components/ui/ImageCarousel.vue';
 import StatsCounter, { type StatItem } from '@/components/StatsCounter.vue';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
@@ -132,9 +132,27 @@ onMounted(async () => {
         <h2 id="about-partners" class="mt-1 font-bebas text-3xl md:text-4xl text-white">
           {{ texts.partners.title }}
         </h2>
-        <div class="mt-6">
-          <ImageCarousel :items="PARTNERS" :label="ui.about.partnersCarousel" />
-        </div>
+        <ul class="mt-6 grid gap-6 sm:grid-cols-2" :aria-label="ui.about.partnersCarousel">
+          <li v-for="partner in PARTNERS" :key="partner.alt">
+            <component
+              :is="partner.href ? 'a' : 'div'"
+              :href="partner.href"
+              :target="partner.href ? '_blank' : undefined"
+              :rel="partner.href ? 'noopener noreferrer' : undefined"
+              class="glass-card flex h-full flex-col items-center justify-center gap-4 rounded-2xl p-6"
+            >
+              <img
+                :src="publicUrl(partner.src)"
+                :alt="partner.alt"
+                class="h-28 max-w-[75%] object-contain"
+                loading="lazy"
+              />
+              <span v-if="partner.label" class="text-center text-sm text-gray-400">
+                {{ partner.label }}
+              </span>
+            </component>
+          </li>
+        </ul>
       </div>
     </section>
 
