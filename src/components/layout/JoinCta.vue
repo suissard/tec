@@ -9,7 +9,7 @@ import { publicUrl } from '@/utils/paths';
 const cta = layout.joinCta;
 const button = toLink(cta.button);
 
-const BG_IMAGE = publicUrl('/media/hero-esport.jpg');
+const BG_IMAGE = publicUrl('/media/hero-esport.webp');
 </script>
 
 <template>

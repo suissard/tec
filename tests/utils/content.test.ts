@@ -23,8 +23,8 @@ describe('content.json', () => {
     expect(errors.some((line) => line.startsWith('pages.about.mission'))).toBe(true);
   });
 
-  it('autorise exactement les routes déclarées dans le routeur', () => {
-    expect([...ROUTE_KEYS].sort()).toEqual(Object.keys(routeNames).sort());
+  it('autorise exactement les routes du routeur, hors fiches (qui exigent un identifiant)', () => {
+    expect([...ROUTE_KEYS].sort()).toEqual(Object.keys(routeNames).filter((key) => !key.endsWith('Detail')).sort());
   });
 });
 

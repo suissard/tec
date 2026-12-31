@@ -13,11 +13,11 @@ describe('useCountUp', () => {
     vi.unstubAllGlobals();
   });
 
-  it('reste à 0 tant que le déclencheur est faux', () => {
+  it('affiche les vraies valeurs tant que l’animation n’a pas démarré', () => {
     mockReducedMotion(false);
     const scope = effectScope();
     const values = scope.run(() => useCountUp(() => [30, 200], ref(false))) as ComputedRef<number[]>;
-    expect(values.value).toEqual([0, 0]);
+    expect(values.value).toEqual([30, 200]);
     scope.stop();
   });
 
@@ -46,6 +46,7 @@ describe('useCountUp', () => {
     const values = scope.run(() => useCountUp(() => [100], trigger, 1000)) as ComputedRef<number[]>;
     trigger.value = true;
     await nextTick();
+    expect(values.value).toEqual([0]);
 
     now = 500;
     frames.shift()?.(now);

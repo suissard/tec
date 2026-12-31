@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * Fiche détaillée d'une association (contenu de la modale globale, size `xl`).
- * Affiche logo, présentation, jeux (lecture seule), catégorie et liens utiles.
- * La fermeture passe par `useModal().close()` (Échap / voile gérés par ModalHost).
+ * Fiche d'une association, contenu de sa page (`/associations/<id>/`) ou de la
+ * fenêtre ouverte depuis une carte (cf. `useAssociationWindow`) :
+ * logo, présentation, jeux (lecture seule), catégorie et liens utiles.
  */
 import { computed } from 'vue';
 
@@ -18,17 +18,14 @@ import type { Association, AssociationSocial } from '@/types';
 interface Props {
   /** Association détaillée */
   association: Association;
-  /** Titre affiché dans l'en-tête de `ModalHost` (prop absorbée) */
-  title?: string;
-  /** Taille de la modale (pilotée par `ModalHost`, absorbée ici) */
-  size?: 'md' | 'xl';
+  /** Affichée en fenêtre : bouton « Fermer », et pas de second titre principal */
+  inWindow?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  title: undefined,
-  size: 'xl',
-});
+// `title` et `size` sont lus par `ModalHost` ; seule sa `class` (marges) sert ici.
+defineOptions({ inheritAttrs: false });
 
+const props = defineProps<Props>();
 const { close } = useModal();
 
 /** Jeux déclarés par l'association (chaîne CSV du JSON). */
@@ -66,7 +63,7 @@ function onLogoError(event: Event): void {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-6" :class="$attrs.class">
     <!-- Identité -->
     <div class="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
       <img
@@ -77,7 +74,7 @@ function onLogoError(event: Event): void {
         @error="onLogoError"
       />
       <div class="min-w-0">
-        <h3 class="font-bebas text-3xl text-white leading-tight">{{ association.name }}</h3>
+        <component :is="inWindow ? 'h3' : 'h1'" class="font-bebas text-3xl text-white leading-tight">{{ association.name }}</component>
         <p class="mt-1 text-xs uppercase tracking-wider text-brand-red-light">
           {{ capitalize(association.category) }}
         </p>
@@ -87,25 +84,25 @@ function onLogoError(event: Event): void {
 
     <!-- Description -->
     <section :aria-label="ui.associations.presentation">
-      <h4 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300">
+      <h2 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300">
         {{ ui.associations.presentation }}
-      </h4>
+      </h2>
       <p class="mt-2 text-sm text-gray-400 leading-relaxed">{{ association.description }}</p>
     </section>
 
     <!-- Jeux pratiqués (lecture seule) -->
     <section v-if="games.length > 0" :aria-label="ui.associations.games">
-      <h4 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300 mb-2">
+      <h2 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300 mb-2">
         {{ ui.associations.games }}
-      </h4>
+      </h2>
       <TagInput :model-value="games" :readonly="true" placeholder="" />
     </section>
 
     <!-- Liens utiles -->
     <section v-if="hasLinks" :aria-label="ui.associations.links">
-      <h4 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300 mb-2">
+      <h2 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300 mb-2">
         {{ ui.associations.links }}
-      </h4>
+      </h2>
       <ul v-if="websiteUrl || association.email" class="grid gap-2 sm:grid-cols-2">
         <li v-if="websiteUrl">
           <a
@@ -151,8 +148,8 @@ function onLogoError(event: Event): void {
       </ul>
     </section>
 
-    <!-- Fermeture -->
-    <div class="flex justify-end border-t border-brand-card-border pt-5">
+    <!-- Fermeture (fenêtre) -->
+    <div v-if="inWindow" class="flex justify-end border-t border-brand-card-border pt-5">
       <button
         type="button"
         class="rounded-xl border border-brand-card-border px-6 py-2.5 text-sm font-rajdhani font-bold uppercase tracking-wider text-gray-300 hover:text-white hover:border-brand-red/60 transition-colors focus-visible:outline-none"

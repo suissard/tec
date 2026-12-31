@@ -3,12 +3,16 @@
  * Pied de page (maquette 2026) : logo + mission, liens rapides, réseaux sociaux,
  * contact, puis barre rouge copyright / mentions légales.
  */
+import { computed } from 'vue';
+
+import { useDataStore } from '@/stores/data';
 import { content, layout, ui } from '@/utils/content';
 import { toLink } from '@/utils/navigation';
 import { publicUrl } from '@/utils/paths';
 import { SOCIAL_NETWORKS } from '@/utils/socials';
 
-const currentYear = new Date().getFullYear();
+const dataStore = useDataStore();
+const currentYear = computed(() => dataStore.today.slice(0, 4));
 
 /** Textes et liens du pied de page (`layout.footer` de `content.json`). */
 const footer = layout.footer;
@@ -35,7 +39,7 @@ const legalLinks = footer.legalLinks.map(toLink);
 
       <!-- Liens rapides -->
       <nav :aria-label="ui.footer.quickLinksNav" class="md:px-8">
-        <h2 class="footer-title">{{ footer.quickLinksTitle }}</h2>
+        <p class="footer-title">{{ footer.quickLinksTitle }}</p>
         <ul class="space-y-1 text-xs">
           <li v-for="link in quickLinks" :key="link.label">
             <RouterLink :to="link.to" class="text-white/85 hover:text-brand-red-light transition-colors">{{ link.label }}</RouterLink>
@@ -45,7 +49,7 @@ const legalLinks = footer.legalLinks.map(toLink);
 
       <!-- Réseaux -->
       <div class="md:px-8">
-        <h2 class="footer-title">{{ footer.socialsTitle }}</h2>
+        <p class="footer-title">{{ footer.socialsTitle }}</p>
         <ul class="flex flex-wrap gap-2">
           <li v-for="social in socialLinks" :key="social.url">
             <a :href="social.url" target="_blank" rel="noopener noreferrer" :aria-label="social.label" class="social">
@@ -57,7 +61,7 @@ const legalLinks = footer.legalLinks.map(toLink);
 
       <!-- Contact -->
       <div class="md:pl-8">
-        <h2 class="footer-title">{{ footer.contactTitle }}</h2>
+        <p class="footer-title">{{ footer.contactTitle }}</p>
         <a :href="`mailto:${footer.email}`" class="block text-xs text-white/85 hover:text-brand-red-light break-all">
           {{ footer.email }}
         </a>

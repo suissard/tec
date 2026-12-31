@@ -6,11 +6,9 @@
  */
 import { computed, onMounted } from 'vue';
 
-import AssociationDetailModal from '@/components/AssociationDetailModal.vue';
+import AssociationLink from '@/components/AssociationLink.vue';
 import EventCard from '@/components/EventCard.vue';
-import EventDetailModal from '@/components/EventDetailModal.vue';
 import RichText from '@/components/ui/RichText.vue';
-import { useModal } from '@/composables/useModal';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
 import type { Association, EventItem } from '@/types';
@@ -29,10 +27,9 @@ const associationsButton = toLink(texts.associations.button);
 
 const dataStore = useDataStore();
 const appStore = useAppStore();
-const modal = useModal();
 
 /** Visuel du héros (à remplacer par une photo officielle d'événement). */
-const HERO_IMAGE = publicUrl('/media/hero-esport.jpg');
+const HERO_IMAGE = publicUrl('/media/hero-esport.webp');
 
 /* ------------------------------------------------------------- données */
 const upcomingEvents = computed<EventItem[]>(() => dataStore.getUpcomingEvents(3));
@@ -40,14 +37,6 @@ const upcomingEvents = computed<EventItem[]>(() => dataStore.getUpcomingEvents(3
 const associations = computed<Association[]>(() => dataStore.associations.slice(0, 6));
 
 
-
-/* --------------------------------------------------------------- modales */
-function openEventDetail(event: EventItem): void {
-  modal.open(EventDetailModal, { title: event.title, event, size: 'xl' });
-}
-function openAssociationDetail(association: Association): void {
-  modal.open(AssociationDetailModal, { title: association.name, association, size: 'xl' });
-}
 
 /* -------------------------------------------------------------- cycle */
 onMounted(async () => {
@@ -111,7 +100,7 @@ onMounted(async () => {
           {{ texts.events.empty }}
         </p>
         <div v-else class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <EventCard v-for="(event, index) in upcomingEvents" :key="event.id" v-reveal="index" :event="event" @open="openEventDetail(event)" />
+          <EventCard v-for="(event, index) in upcomingEvents" :key="event.id" v-reveal="index" :event="event" />
         </div>
 
         <div class="mt-8 text-center">
@@ -125,9 +114,9 @@ onMounted(async () => {
 
         <ul class="mt-10 flex flex-wrap items-center justify-center gap-8 md:gap-12">
           <li v-for="(association, index) in associations" :key="association.id" v-reveal="index">
-            <button type="button" class="assoc-logo" :aria-label="format(ui.home.discoverAssociation, { name: association.name })" @click="openAssociationDetail(association)">
+            <AssociationLink :slug="association.id" class="assoc-logo" :aria-label="format(ui.home.discoverAssociation, { name: association.name })">
               <img :src="publicUrl(association.logo)" :alt="association.name" loading="lazy" />
-            </button>
+            </AssociationLink>
           </li>
         </ul>
 

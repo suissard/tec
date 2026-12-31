@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
- * Page Mentions légales — statut de l'association, RGPD, cookies et CGU.
+ * Pages Mentions légales (statut, CGU) et Politique de confidentialité (RGPD,
+ * cookies) : mêmes textes et même présentation, sections différentes.
  * Sommaire latéral collant avec scrollspy (IntersectionObserver) et bouton
- * d'impression ; ancres `#rgpd` / `#cookies` référencées depuis le pied de page.
+ * d'impression ; ancres `#cgu` / `#cookies` référencées par d'autres pages.
  */
 import { onBeforeUnmount, onMounted, ref, watch, type ComponentPublicInstance } from 'vue';
 
@@ -16,11 +17,20 @@ import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
 import { pages, ui } from '@/utils/content';
 
-/** Textes de la page (`pages.legal` de `content.json`). */
+interface Props {
+  /** Page affichée : mentions légales ou politique de confidentialité */
+  page?: 'legal' | 'privacy';
+}
+const props = withDefaults(defineProps<Props>(), { page: 'legal' });
+
+/** Textes communs aux deux pages (`pages.legal` de `content.json`). */
 const texts = pages.legal;
+const heroTexts = pages[props.page].hero;
 
 /** Sections de la page (ancres du sommaire), dans l'ordre du JSON. */
-const SECTIONS = texts.sections;
+const SECTIONS = texts.sections.filter(
+  (section) => pages.privacy.sectionIds.includes(section.id) === (props.page === 'privacy')
+);
 
 /** Tableau des cookies (affiché dans la section marquée `cookieTable`). */
 const COOKIES = texts.cookies;
@@ -96,7 +106,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div>
-    <HeroSection v-bind="texts.hero" />
+    <HeroSection v-bind="heroTexts" />
 
     <div class="max-w-6xl mx-auto px-4 py-10 md:py-14">
       <div class="flex flex-col gap-8 lg:flex-row-reverse">

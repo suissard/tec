@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /**
  * Carte d'une association (annuaire TEC) : logo, nom, ville, badges de jeux.
- * Un clic sur la carte ouvre la fiche détaillée (modale) via l'événement `open`.
+ * Le bouton ouvre la fiche (cf. `AssociationLink`).
  */
 import { computed } from 'vue';
 
+import AssociationLink from '@/components/AssociationLink.vue';
 import { LOGO_PLACEHOLDER } from '@/utils/constants';
 import { format, ui } from '@/utils/content';
 import { capitalize } from '@/utils/helpers';
@@ -17,7 +18,6 @@ interface Props {
 }
 
 const props = defineProps<Props>();
-const emit = defineEmits<{ open: [] }>();
 
 /** Jeux listés, découparés depuis la chaîne CSV du JSON. */
 const games = computed(() =>
@@ -81,13 +81,12 @@ function onLogoError(event: Event): void {
       </li>
     </ul>
 
-    <button
-      type="button"
+    <AssociationLink
+      :slug="association.id"
       class="btn-red btn-sm mt-5 self-start"
       :aria-label="format(ui.associations.viewDetailsOf, { name: association.name })"
-      @click="emit('open')"
     >
       {{ ui.associations.viewDetails }}
-    </button>
+    </AssociationLink>
   </article>
 </template>

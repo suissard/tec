@@ -1,14 +1,21 @@
 import {
+  createMemoryHistory,
   createRouter,
   createWebHashHistory,
   createWebHistory,
   type RouteRecordRaw,
+  type RouterHistory,
 } from 'vue-router';
 
-import { content, format, pages, ui } from '@/utils/content';
+import { pages } from '@/utils/content';
 
 /**
- * Routage History API (HTML5), avec deux replis hash (`/#/…`) :
+ * Routage par vraies adresses (`/evenements/`), chacune ayant son fichier HTML
+ * généré à la construction (cf. `scripts/prerender.mjs`). La barre finale
+ * correspond à l'adresse servie par GitHub Pages, donc à l'adresse canonique.
+ * Titres et descriptions : cf. `utils/pageSeo`.
+ *
+ * Deux replis hash (`/#/…`) :
  * - `VITE_HASH_ROUTER === 'true'` (hébergeur sans rewrite SPA) ;
  * - ou `base !== '/'` (GitHub Pages « project site », ex. `/tec/`, qui ne
  *   sait pas réécrire les URL profondes vers `index.html`).
@@ -20,11 +27,14 @@ import { content, format, pages, ui } from '@/utils/content';
 export enum routeNames {
   Home = 'home',
   Associations = 'associations',
+  AssociationDetail = 'association-detail',
   Events = 'events',
+  EventDetail = 'event-detail',
   About = 'about',
   Services = 'services',
   Contact = 'contact',
   Legal = 'legal',
+  Privacy = 'privacy',
   Volunteer = 'volunteer',
   Adhesion = 'adhesion',
   NotFound = 'not-found',
@@ -32,15 +42,12 @@ export enum routeNames {
 
 declare module 'vue-router' {
   interface RouteMeta {
-    /** Titre affiché dans l'onglet (`${title} | TEC`) */
+    /** Titre affiché dans l'onglet (complété par `ui.common.documentTitle`) */
     title: string;
     /** Meta description (SEO + Open Graph) */
     description?: string;
   }
 }
-
-/** Description par défaut (`site.defaultDescription` de `content.json`). */
-const DEFAULT_DESCRIPTION = content.site.defaultDescription;
 
 const routes: RouteRecordRaw[] = [
   {
@@ -50,49 +57,70 @@ const routes: RouteRecordRaw[] = [
     meta: { ...pages.home.meta },
   },
   {
-    path: '/associations',
+    path: '/associations/',
     name: routeNames.Associations,
     component: () => import('@/pages/AssociationsView.vue'),
     meta: { ...pages.associations.meta },
   },
   {
-    path: '/evenements',
+    path: '/associations/:slug/',
+    name: routeNames.AssociationDetail,
+    component: () => import('@/pages/AssociationView.vue'),
+    props: true,
+    meta: { ...pages.associations.meta },
+  },
+  {
+    path: '/evenements/',
     name: routeNames.Events,
     component: () => import('@/pages/EventsView.vue'),
     meta: { ...pages.events.meta },
   },
   {
-    path: '/qui-sommes-nous',
+    path: '/evenements/:slug/',
+    name: routeNames.EventDetail,
+    component: () => import('@/pages/EventView.vue'),
+    props: true,
+    meta: { ...pages.events.meta },
+  },
+  {
+    path: '/qui-sommes-nous/',
     name: routeNames.About,
     component: () => import('@/pages/AboutView.vue'),
     meta: { ...pages.about.meta },
   },
   {
-    path: '/services',
+    path: '/services/',
     name: routeNames.Services,
     component: () => import('@/pages/ServicesView.vue'),
     meta: { ...pages.services.meta },
   },
   {
-    path: '/contact',
+    path: '/contact/',
     name: routeNames.Contact,
     component: () => import('@/pages/ContactView.vue'),
     meta: { ...pages.contact.meta },
   },
   {
-    path: '/mentions-legales',
+    path: '/mentions-legales/',
     name: routeNames.Legal,
     component: () => import('@/pages/LegalView.vue'),
     meta: { ...pages.legal.meta },
   },
   {
-    path: '/benevolat',
+    path: '/confidentialite/',
+    name: routeNames.Privacy,
+    component: () => import('@/pages/LegalView.vue'),
+    props: { page: 'privacy' },
+    meta: { ...pages.privacy.meta },
+  },
+  {
+    path: '/benevolat/',
     name: routeNames.Volunteer,
     component: () => import('@/pages/VolunteerView.vue'),
     meta: { ...pages.volunteer.meta },
   },
   {
-    path: '/adhesion',
+    path: '/adhesion/',
     name: routeNames.Adhesion,
     component: () => import('@/pages/AdhesionView.vue'),
     meta: { ...pages.adhesion.meta },
@@ -105,52 +133,36 @@ const routes: RouteRecordRaw[] = [
   },
 ];
 
-/** Crée ou met à jour une balise <meta> dans le <head>. */
-function upsertMeta(attribute: 'name' | 'property', key: string, content: string): void {
-  const selector = `meta[${attribute}="${key}"]`;
-  let element = document.head.querySelector<HTMLMetaElement>(selector);
-
-  if (!element) {
-    element = document.createElement('meta');
-    element.setAttribute(attribute, key);
-    document.head.appendChild(element);
-  }
-  element.setAttribute('content', content);
-}
-
-/** Applique le titre + les meta description/OG de la route courante. */
-function applySeo(title: string, description: string): void {
-  const documentTitle = format(ui.common.documentTitle, { title });
-  document.title = documentTitle;
-  upsertMeta('name', 'description', description);
-  upsertMeta('property', 'og:title', documentTitle);
-  upsertMeta('property', 'og:description', description);
-  upsertMeta('property', 'og:url', window.location.href);
-}
-
 export const useHashHistory =
   import.meta.env.VITE_HASH_ROUTER === 'true' ||
   (import.meta.env.VITE_HASH_ROUTER !== 'false' && import.meta.env.BASE_URL !== '/');
 
-const router = createRouter({
-  history: useHashHistory
+/** Historique du navigateur, ou en mémoire pendant la génération des pages. */
+function createHistory(): RouterHistory {
+  if (typeof window === 'undefined') return createMemoryHistory();
+  return useHashHistory
     ? createWebHashHistory(import.meta.env.BASE_URL)
-    : createWebHistory(import.meta.env.BASE_URL),
+    : createWebHistory(import.meta.env.BASE_URL);
+}
+
+/** Demande de ne pas défiler à la prochaine navigation. */
+export const scrollLock = { active: false };
+
+const router = createRouter({
+  history: createHistory(),
   routes,
   scrollBehavior(to, _from, savedPosition) {
+    // Fiche association en fenêtre : la page derrière ne doit pas bouger.
+    if (scrollLock.active) {
+      scrollLock.active = false;
+      return false;
+    }
     // Ancre interne : on scroll vers la cible (avec un décalage sous le header sticky)
     if (to.hash) {
       return { el: to.hash, top: 96, behavior: 'smooth' };
     }
     return savedPosition ?? { top: 0 };
   },
-});
-
-/** Met à jour titre + meta SEO à chaque navigation. */
-router.beforeEach((to) => {
-  const title = to.meta.title;
-  const description = to.meta.description ?? DEFAULT_DESCRIPTION;
-  applySeo(title, description);
 });
 
 export { router };
