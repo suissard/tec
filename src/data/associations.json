@@ -134,7 +134,8 @@
       { "network": "x", "url": "https://x.com/TLS_LastStock" },
       { "network": "twitch", "url": "https://www.twitch.tv/toulouselaststock" },
       { "network": "youtube", "url": "https://www.youtube.com/channel/UCVmUcG09QKbyZpoqQwj2aoQ" },
-      { "network": "facebook", "url": "https://www.facebook.com/ToulouseLastStock" }
+      { "network": "facebook", "url": "https://www.facebook.com/ToulouseLastStock" },
+      { "network": "bluesky", "url": "https://bsky.app/profile/toulouselaststock.bsky.social" }
     ],
     "discord": "https://discord.gg/jQDfnKx"
   },
