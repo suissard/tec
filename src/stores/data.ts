@@ -3,6 +3,15 @@ import { defineStore } from 'pinia';
 
 import { fetchAssociations, fetchEvents, fetchNews } from '@/services/api';
 import type { Association, EventItem, NewsItem } from '@/types';
+import { content } from '@/utils/content';
+
+/** Logo d'un organisateur d'événement. */
+export interface OrganizerLogo {
+  name: string;
+  src: string;
+  /** Logo clair, à afficher sur fond sombre */
+  onDark: boolean;
+}
 
 /** Normalise une chaîne pour la recherche (minuscules + sans accents). */
 function normalize(value: string): string {
@@ -63,6 +72,27 @@ export const useDataStore = defineStore('data', () => {
   function getAssociationBySlug(slug: string): Association | undefined {
     if (!slug) return undefined;
     return associations.value.find((association) => association.id === slug);
+  }
+
+  /**
+   * Logo de l'organisateur, visuel par défaut d'un événement sans image.
+   * À plusieurs organisateurs, c'est le premier cité qui compte.
+   *
+   * @param event Événement affiché
+   * @returns Logo et fond conseillé, ou `undefined` si l'organisateur est inconnu
+   */
+  function getOrganizerLogo(event: EventItem): OrganizerLogo | undefined {
+    const candidates = [
+      ...associations.value.map(({ name, logo, logoOnDark = false }) => ({
+        name,
+        src: logo,
+        onDark: logoOnDark,
+      })),
+      { name: content.site.name, src: '/media/logo-clair.svg', onDark: true },
+    ]
+      .filter(({ name, src }) => src && event.organizer.includes(name))
+      .sort((a, b) => event.organizer.indexOf(a.name) - event.organizer.indexOf(b.name));
+    return candidates[0];
   }
 
   /**
@@ -179,6 +209,7 @@ export const useDataStore = defineStore('data', () => {
     sortedNews,
     isLoaded,
     getAssociationBySlug,
+    getOrganizerLogo,
     getUpcomingEvents,
     getLatestNews,
     getEventsByCategory,

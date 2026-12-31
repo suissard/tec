@@ -7,6 +7,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useFocusTrap } from '@/composables/useFocusTrap';
 import { useModal } from '@/composables/useModal';
+import { ui } from '@/utils/content';
 
 /** Props optionnelles attendues par le contenu de la modale. */
 interface ModalHostProps {
@@ -60,7 +61,7 @@ watch(
     role="dialog"
     aria-modal="true"
     :aria-labelledby="modalTitle ? 'modal-title' : undefined"
-    :aria-label="modalTitle ? undefined : 'Fenêtre de dialogue'"
+    :aria-label="modalTitle ? undefined : ui.common.dialog"
     tabindex="-1"
   >
     <div
@@ -83,7 +84,7 @@ watch(
         <button
           type="button"
           class="p-1 text-gray-400 hover:text-brand-red-light transition-colors rounded-lg"
-          aria-label="Fermer"
+          :aria-label="ui.common.close"
           @click="close()"
         >
           ✕

@@ -7,6 +7,8 @@
  */
 import { computed, nextTick, ref } from 'vue';
 
+import { format, ui } from '@/utils/content';
+
 interface Props {
   /** Tags sélectionnés (v-model) */
   modelValue: string[];
@@ -23,7 +25,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  placeholder: 'Ajouter un élément…',
+  placeholder: () => ui.tagInput.placeholder,
   suggestions: () => [],
   maxTags: 0,
   inputId: undefined,
@@ -132,7 +134,7 @@ function onBlur(): void {
   <div class="relative">
     <div
       class="w-full rounded-lg bg-white/5 border border-white/10 px-2 py-1.5 flex flex-wrap gap-2 items-center"
-      :class="readonly ? '' : 'focus-within:border-brand-red transition-colors'"
+      :class="readonly ? '' : 'focus-within:border-brand-red! transition-colors'"
       @click="readonly ? undefined : inputRef?.focus()"
     >
       <span
@@ -145,7 +147,7 @@ function onBlur(): void {
           v-if="!readonly"
           type="button"
           class="text-brand-red-light hover:text-white transition-colors"
-          :aria-label="`Retirer ${tag}`"
+          :aria-label="format(ui.tagInput.remove, { tag })"
           @click.stop="removeTag(index)"
         >
           ✕
@@ -159,7 +161,7 @@ function onBlur(): void {
         v-model="inputValue"
         type="text"
         role="combobox"
-        class="flex-1 min-w-[8rem] bg-transparent border-0 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-0 py-0.5"
+        class="flex-1 min-w-[8rem] bg-transparent! border-0! shadow-none! outline-none! text-sm text-white placeholder-gray-500 focus:ring-0 py-0.5"
         :placeholder="tags.length === 0 ? placeholder : ''"
         :aria-expanded="showSuggestions && filteredSuggestions.length > 0"
         :aria-controls="inputId ? `${inputId}-listbox` : undefined"
@@ -178,7 +180,7 @@ function onBlur(): void {
       v-if="showSuggestions && filteredSuggestions.length > 0"
       :id="inputId ? `${inputId}-listbox` : undefined"
       role="listbox"
-      class="absolute z-20 mt-1 w-full max-h-56 overflow-y-auto rounded-lg border border-brand-card-border bg-brand-card-bg shadow-xl"
+      class="absolute z-20 mt-1 w-full max-h-56 overflow-y-auto rounded-lg border border-gray-300 bg-white shadow-xl"
     >
       <li
         v-for="(suggestion, index) in filteredSuggestions"
@@ -188,7 +190,7 @@ function onBlur(): void {
         :aria-selected="index === activeIndex"
         class="px-3 py-2 text-sm cursor-pointer transition-colors"
         :class="
-          index === activeIndex ? 'bg-brand-red/20 text-white' : 'text-gray-300 hover:bg-white/5'
+          index === activeIndex ? 'bg-brand-red text-white' : 'text-gray-900 hover:bg-gray-100'
         "
         @mousedown.prevent="addTag(suggestion)"
       >
@@ -197,7 +199,7 @@ function onBlur(): void {
     </ul>
 
     <p v-if="maxTags > 0" class="mt-1 text-xs text-gray-500">
-      {{ tags.length }} / {{ maxTags }} maximum
+      {{ format(ui.tagInput.max, { count: tags.length, max: maxTags }) }}
     </p>
   </div>
 </template>

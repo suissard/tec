@@ -5,6 +5,8 @@
  */
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 
+import { format, ui } from '@/utils/content';
+
 interface Props {
   /** Fichier sélectionné (v-model) */
   modelValue: File | null;
@@ -49,7 +51,7 @@ const describedBy = computed(() =>
 );
 
 /** Libellé du bouton : fichier choisi ou invite. */
-const buttonLabel = computed(() => props.modelValue?.name ?? 'Parcourir…');
+const buttonLabel = computed(() => props.modelValue?.name ?? ui.fileInput.browse);
 
 /** Aperçu image : recrée l'URL objet à chaque fichier, révoque l'ancienne. */
 watch(
@@ -112,7 +114,7 @@ function clear(): void {
       ]"
       role="button"
       tabindex="0"
-      :aria-label="`${label} — glissez un fichier ou appuyez sur Entrée pour parcourir`"
+      :aria-label="format(ui.fileInput.dropLabel, { label })"
       :aria-describedby="describedBy || undefined"
       @click="openPicker"
       @keydown.enter.prevent="openPicker"
@@ -136,13 +138,13 @@ function clear(): void {
       <img
         v-if="previewUrl"
         :src="previewUrl"
-        alt="Aperçu du fichier sélectionné"
+        :alt="ui.fileInput.previewAlt"
         class="mx-auto mb-3 max-h-32 rounded-lg object-contain"
       />
       <p v-else class="mb-2 text-2xl text-gray-500" aria-hidden="true">⬆</p>
 
       <p class="truncate text-sm text-gray-200">{{ buttonLabel }}</p>
-      <p class="mt-1 text-xs text-gray-500">ou glissez-déposez le fichier ici</p>
+      <p class="mt-1 text-xs text-gray-500">{{ ui.fileInput.dropHint }}</p>
     </div>
 
     <div class="mt-2 flex items-center justify-between gap-4">
@@ -157,7 +159,7 @@ function clear(): void {
         :disabled="disabled"
         @click="clear"
       >
-        Retirer le fichier
+        {{ ui.fileInput.remove }}
       </button>
     </div>
   </div>

@@ -7,7 +7,7 @@ import { computed, ref } from 'vue';
 import { useCountUp } from '@/composables/useCountUp';
 import { useIntersectionObserver } from '@/composables/useIntersectionObserver';
 import { useDataStore } from '@/stores/data';
-import { layout } from '@/utils/content';
+import { layout, ui } from '@/utils/content';
 
 const dataStore = useDataStore();
 
@@ -27,7 +27,7 @@ const displayed = useCountUp(() => stats.value.map((stat) => stat.value), isInte
 </script>
 
 <template>
-  <section ref="bandRef" class="bg-[#232323] border-t-4 border-white/80" aria-label="Chiffres clés">
+  <section ref="bandRef" class="bg-[#232323] border-t-4 border-white/80" :aria-label="ui.stats.band">
     <ul class="max-w-5xl mx-auto px-4 py-6 grid gap-6 md:grid-cols-3 md:divide-x md:divide-white/40">
       <li v-for="(stat, index) in stats" :key="stat.icon" class="stat flex items-center justify-center gap-3 text-white">
         <svg class="h-10 w-10 text-brand-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">

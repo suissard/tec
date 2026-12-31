@@ -39,8 +39,8 @@ Options notables de [`vite.config.ts`](../vite.config.ts) :
 npm run preview     # http://localhost:4173
 ```
 
-Vérifier en priorité : navigation multi-routes (refresh direct sur `/actualites`),
-chargement des JSON (`/data/news.json`), modales, formulaires, mobile.
+Vérifier en priorité : navigation multi-routes (refresh direct sur `/evenements`),
+chargement des JSON (`/data/evenements.json`), modales, formulaires, mobile.
 
 > ⚠️ `vite preview` n'a **pas** de rewrite SPA : testez avec
 > `VITE_HASH_ROUTER=true` si l'hébergeur cible n'en a pas non plus.
@@ -138,7 +138,7 @@ construit et publie `dist/` via `actions/deploy-pages`.
 
    Surcharger via les **variables de dépôt** (Settings → Secrets and variables →
    Actions → Variables) : `BASE_PATH`, `HASH_ROUTER`, `SITE_URL`. Pour un
-   domaine dédié (`tec-asso.fr`), mettre `BASE_PATH=/` et
+   domaine dédié (`toulouse-esport-connect.fr`), mettre `BASE_PATH=/` et
    `HASH_ROUTER=false`.
 3. Après déploiement, l'URL est `https://<user>.github.io/<dépôt>/` (le
    `index.html` doit charger `/tec/assets/index-*.js`, pas `/assets/…`).

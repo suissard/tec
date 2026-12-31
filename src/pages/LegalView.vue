@@ -14,7 +14,7 @@ import { useIntersectionObserver } from '@/composables/useIntersectionObserver';
 import { useModal } from '@/composables/useModal';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
-import { pages } from '@/utils/content';
+import { pages, ui } from '@/utils/content';
 
 /** Textes de la page (`pages.legal` de `content.json`). */
 const texts = pages.legal;
@@ -67,7 +67,7 @@ const sectionRefCallbacks = SECTIONS.map(
 
 /** Ouvre le panneau de préférences cookies dans la modale globale. */
 function openCookiePreferences(): void {
-  open(CookiePreferencesPanel, { title: 'Préférences cookies' });
+  open(CookiePreferencesPanel, { title: ui.cookies.title });
 }
 
 /** Imprime la page via le dialogue d'impression du navigateur. */
@@ -80,10 +80,10 @@ onMounted(async () => {
   try {
     await dataStore.loadAll();
     if (dataStore.error) {
-      appStore.showToast('Erreur chargement données', 'error');
+      appStore.showToast(ui.common.loadError, 'error');
     }
   } catch {
-    appStore.showToast('Erreur chargement données', 'error');
+    appStore.showToast(ui.common.loadError, 'error');
   } finally {
     appStore.setLoading(false);
   }
@@ -102,7 +102,7 @@ onBeforeUnmount(() => {
       <div class="flex flex-col gap-8 lg:flex-row-reverse">
         <!-- Sommaire -->
         <aside class="lg:w-64 lg:sticky lg:top-24 lg:self-start">
-          <nav aria-label="Sommaire des mentions légales">
+          <nav :aria-label="ui.legal.summaryNav">
             <p
               class="font-rajdhani text-xs font-bold uppercase tracking-[0.25em] text-brand-red-light"
             >

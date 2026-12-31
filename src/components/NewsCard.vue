@@ -9,6 +9,7 @@
 import { computed } from 'vue';
 
 import { IMAGE_PLACEHOLDER } from '@/utils/constants';
+import { format, ui } from '@/utils/content';
 import { formatDateLong, formatDateShort, truncate } from '@/utils/helpers';
 import type { NewsItem } from '@/types';
 
@@ -59,7 +60,7 @@ function onImageError(event: Event): void {
       <button
         type="button"
         class="text-left text-sm text-gray-200 hover:text-brand-red-light transition-colors"
-        :aria-label="`Lire l’actualité : ${news.title}`"
+        :aria-label="format(ui.news.read, { title: news.title })"
         @click="emit('open')"
       >
         {{ news.title }}
@@ -78,7 +79,7 @@ function onImageError(event: Event): void {
     <div class="relative aspect-video overflow-hidden">
       <img
         :src="imageUrl"
-        :alt="`Illustration : ${news.title}`"
+        :alt="format(ui.news.imageAlt, { title: news.title })"
         class="h-full w-full object-cover transition-transform duration-700 ease-out-expo group-hover:scale-105"
         @error="onImageError"
       />
@@ -94,7 +95,7 @@ function onImageError(event: Event): void {
         <button
           type="button"
           class="hover:text-brand-red-light transition-colors focus-visible:outline-none"
-          :aria-label="`Lire l’actualité : ${news.title}`"
+          :aria-label="format(ui.news.read, { title: news.title })"
           @click="emit('open')"
         >
           {{ news.title }}
@@ -104,20 +105,20 @@ function onImageError(event: Event): void {
       <p class="mt-3 text-sm text-gray-400 leading-relaxed flex-1">{{ excerpt }}</p>
 
       <p class="mt-4 text-xs text-gray-500">
-        <span class="sr-only">Auteur : </span>{{ news.author }}
+        <span class="sr-only">{{ ui.news.author }}&nbsp;</span>{{ news.author }}
         <span aria-hidden="true">·</span>
         <time :datetime="news.date">{{ longDate }}</time>
         <span aria-hidden="true">·</span>
-        <span class="whitespace-nowrap">⏱ {{ readTime }} min de lecture</span>
+        <span class="whitespace-nowrap">⏱ {{ format(ui.news.readTime, { minutes: readTime }) }}</span>
       </p>
 
       <button
         type="button"
         class="btn-red btn-sm mt-5 self-start"
-        :aria-label="`Lire la suite de : ${news.title}`"
+        :aria-label="format(ui.news.readMoreOf, { title: news.title })"
         @click="emit('open')"
       >
-        Lire la suite
+        {{ ui.news.readMore }}
       </button>
     </div>
   </article>
@@ -127,7 +128,7 @@ function onImageError(event: Event): void {
     <div class="relative aspect-[4/3] overflow-hidden">
       <img
         :src="imageUrl"
-        :alt="`Illustration : ${news.title}`"
+        :alt="format(ui.news.imageAlt, { title: news.title })"
         loading="lazy"
         class="h-full w-full object-cover transition-transform duration-700 ease-out-expo group-hover:scale-105"
         @error="onImageError"
@@ -144,7 +145,7 @@ function onImageError(event: Event): void {
         <button
           type="button"
           class="hover:text-brand-red-light transition-colors focus-visible:outline-none"
-          :aria-label="`Lire l’actualité : ${news.title}`"
+          :aria-label="format(ui.news.read, { title: news.title })"
           @click="emit('open')"
         >
           {{ news.title }}
@@ -162,10 +163,10 @@ function onImageError(event: Event): void {
       <button
         type="button"
         class="mt-4 self-start text-xs font-rajdhani font-bold uppercase tracking-wider text-brand-red hover:text-brand-red-hover transition-colors"
-        :aria-label="`Lire la suite de : ${news.title}`"
+        :aria-label="format(ui.news.readMoreOf, { title: news.title })"
         @click="emit('open')"
       >
-        Lire la suite →
+        {{ ui.news.readMoreArrow }}
       </button>
     </div>
   </article>

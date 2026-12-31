@@ -4,25 +4,24 @@
  * compétences, validation) avec brouillon persistant dans localStorage
  * et validation Zod par étape (`volunteerStepSchemas`).
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, onMounted, ref, watch } from 'vue';
 
 import HeroSection from '@/components/HeroSection.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseCheckbox from '@/components/ui/BaseCheckbox.vue';
 import BaseDatePicker from '@/components/ui/BaseDatePicker.vue';
 import BaseInput from '@/components/ui/BaseInput.vue';
-import BaseSelect, { type SelectOption } from '@/components/ui/BaseSelect.vue';
 import BaseTextarea from '@/components/ui/BaseTextarea.vue';
+import RichText from '@/components/ui/RichText.vue';
 import Stepper from '@/components/ui/Stepper.vue';
 import TagInput from '@/components/ui/TagInput.vue';
 import { useLocalStorage } from '@/composables/useLocalStorage';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
-import { useFormStore, VOLUNTEER_AVAILABILITIES, VOLUNTEER_INTERESTS } from '@/stores/forms';
+import { useFormStore, VOLUNTEER_AVAILABILITIES } from '@/stores/forms';
 import type { VolunteerAvailability, VolunteerFormData } from '@/types';
 import { STORAGE_KEYS } from '@/utils/constants';
-import { pages } from '@/utils/content';
+import { format, forms, pages, ui } from '@/utils/content';
 import { toLink } from '@/utils/navigation';
 import { validateForm, volunteerStepSchemas } from '@/utils/validation';
 
@@ -35,33 +34,29 @@ interface RecapItem {
 const dataStore = useDataStore();
 const appStore = useAppStore();
 const formStore = useFormStore();
-const router = useRouter();
 
 /** Textes de la page (`pages.volunteer` de `content.json`). */
 const texts = pages.volunteer;
 const successButton = toLink(texts.success.button);
 
+/** Textes du formulaire (`forms` de `content.json`). */
+const labels = forms.volunteer;
+const fields = forms.fields;
+
 /** Libellés des étapes du stepper. */
 const STEPS = texts.steps;
 
+/** Titre d'une étape : « Étape 1 — Profil ». */
+function stepTitle(index: number): string {
+  return format(labels.stepTitle, { step: index + 1, label: STEPS[index] });
+}
+
 /** Suggestions de domaines d'intérêt (tags libres). */
-const INTEREST_SUGGESTIONS: string[] = [...VOLUNTEER_INTERESTS];
+const INTEREST_SUGGESTIONS: string[] = [...labels.interests.options];
 
 /** Créneaux de disponibilité — `id` aligné sur `z.enum(['jour','soir','weekend'])`. */
 const AVAILABILITY_OPTIONS: { id: VolunteerAvailability; label: string }[] = [
   ...VOLUNTEER_AVAILABILITIES,
-];
-
-/** Langues proposées (choix unique, facultatif). */
-const LANGUAGE_OPTIONS: SelectOption[] = [
-  { value: '', label: 'Non précisé' },
-  { value: 'Français', label: 'Français' },
-  { value: 'Anglais', label: 'Anglais' },
-  { value: 'Espagnol', label: 'Espagnol' },
-  { value: 'Allemand', label: 'Allemand' },
-  { value: 'Italien', label: 'Italien' },
-  { value: 'Portugais', label: 'Portugais' },
-  { value: 'Occitan', label: 'Occitan' },
 ];
 
 /** Candidature vide (repli du brouillon et réinitialisation après envoi). */
@@ -77,7 +72,6 @@ function createDefaultForm(): VolunteerFormData {
     availability: [],
     motivations: '',
     skills: [],
-    languages: '',
     hasDrivingLicence: false,
     hasVehicle: false,
     pastExperience: '',
@@ -98,10 +92,10 @@ const formData = draft.value;
 const step = ref(1);
 /** Vrai après le premier changement de saisie de l'étape courante. */
 const interacted = ref(false);
-/** Vrai une fois la candidature enregistrée (panneau de confirmation). */
+/** Champ piège (invisible) : un robot le remplit, un visiteur non. */
+const trap = ref('');
+/** Vrai une fois la candidature envoyée (panneau de confirmation). */
 const submitted = ref(false);
-
-let redirectTimer: ReturnType<typeof setTimeout> | null = null;
 
 /* ------------------------------------------------------------------ validation */
 /** Sous-ensemble de données validé par le schema de l'étape passée en argument. */
@@ -126,7 +120,6 @@ function stepPayload(currentStep: number): unknown {
     case 3:
       return {
         skills: data.skills,
-        languages: data.languages,
         hasDrivingLicence: data.hasDrivingLicence,
         hasVehicle: data.hasVehicle,
         pastExperience: data.pastExperience,
@@ -201,20 +194,22 @@ function toggleAvailability(id: VolunteerAvailability): void {
 const recap = computed<RecapItem[]>(() => {
   const data = formData.value;
   const items: RecapItem[] = [
-    { label: 'Prénom', value: data.firstName },
-    { label: 'Nom', value: data.lastName },
-    { label: 'Email', value: data.email },
-    { label: 'Téléphone', value: data.phone },
-    { label: 'Date de naissance', value: data.birthDate },
-    { label: 'Ville', value: data.city },
-    { label: 'Domaines d’intérêt', value: data.interests.join(', ') },
-    { label: 'Disponibilités', value: data.availability.join(', ') },
-    { label: 'Motivations', value: data.motivations },
-    { label: 'Compétences', value: data.skills.join(', ') },
-    { label: 'Langues', value: data.languages },
-    { label: 'Permis de conduire', value: data.hasDrivingLicence ? 'Oui' : '' },
-    { label: 'Véhicule personnel', value: data.hasVehicle ? 'Oui' : '' },
-    { label: 'Expérience', value: data.pastExperience },
+    { label: fields.firstName.label, value: data.firstName },
+    { label: fields.lastName.label, value: data.lastName },
+    { label: labels.recap.email, value: data.email },
+    { label: fields.phone.label, value: data.phone },
+    { label: fields.birthDate.label, value: data.birthDate },
+    { label: labels.city.label, value: data.city },
+    { label: labels.interests.label, value: data.interests.join(', ') },
+    {
+      label: labels.availability.label,
+      value: data.availability.map((id) => labels.availability.options[id]).join(', '),
+    },
+    { label: labels.recap.motivations, value: data.motivations },
+    { label: labels.skills.label, value: data.skills.join(', ') },
+    { label: labels.drivingLicence.label, value: data.hasDrivingLicence ? labels.recap.yes : '' },
+    { label: labels.vehicle.label, value: data.hasVehicle ? labels.recap.yes : '' },
+    { label: labels.recap.pastExperience, value: data.pastExperience },
   ];
   return items.filter((item) => item.value.trim().length > 0);
 });
@@ -226,40 +221,30 @@ async function submit(): Promise<void> {
     return;
   }
 
-  const sent = await formStore.submitVolunteer({ ...formData.value });
+  const sent = await formStore.submitVolunteer({ ...formData.value }, trap.value);
 
   if (!sent) {
     appStore.showToast(
-      formStore.volunteerState.error ?? 'Envoi impossible. Réessayez plus tard.',
+      formStore.volunteerState.error ?? forms.messages.sendFailedRetry,
       'error'
     );
     return;
   }
 
   submitted.value = true;
-  appStore.showToast('Candidature envoyée ! Nous vous recontacterons sous 48 h.', 'success');
+  appStore.showToast(labels.successToast, 'success');
   draft.remove();
-  redirectTimer = setTimeout(() => {
-    router.push('/');
-  }, 3000);
 }
-
-onBeforeUnmount(() => {
-  if (redirectTimer !== null) {
-    clearTimeout(redirectTimer);
-    redirectTimer = null;
-  }
-});
 
 onMounted(async () => {
   appStore.setLoading(true);
   try {
     await dataStore.loadAll();
     if (dataStore.error) {
-      appStore.showToast('Erreur chargement données', 'error');
+      appStore.showToast(ui.common.loadError, 'error');
     }
   } catch {
-    appStore.showToast('Erreur chargement données', 'error');
+    appStore.showToast(ui.common.loadError, 'error');
   } finally {
     appStore.setLoading(false);
   }
@@ -314,16 +299,25 @@ onMounted(async () => {
           <form
             class="mt-8"
             novalidate
-            aria-label="Formulaire de candidature bénévole"
+            :aria-label="labels.formLabel"
             @submit.prevent="step === 4 ? submit() : nextStep()"
           >
+            <input
+              v-model="trap"
+              type="text"
+              name="company-website"
+              tabindex="-1"
+              autocomplete="off"
+              aria-hidden="true"
+              class="hidden"
+            />
             <!-- Étape 1 — Profil -->
             <div v-if="step === 1" class="space-y-5">
-              <h3 class="font-bebas text-2xl text-white">Étape 1 — {{ STEPS[0] }}</h3>
+              <h3 class="font-bebas text-2xl text-white">{{ stepTitle(0) }}</h3>
               <div class="grid gap-5 sm:grid-cols-2">
                 <BaseInput
                   v-model="formData.firstName"
-                  label="Prénom"
+                  :label="fields.firstName.label"
                   name="firstName"
                   autocomplete="given-name"
                   required
@@ -331,7 +325,7 @@ onMounted(async () => {
                 />
                 <BaseInput
                   v-model="formData.lastName"
-                  label="Nom"
+                  :label="fields.lastName.label"
                   name="lastName"
                   autocomplete="family-name"
                   required
@@ -339,7 +333,7 @@ onMounted(async () => {
                 />
                 <BaseInput
                   v-model="formData.email"
-                  label="Adresse email"
+                  :label="fields.email.label"
                   type="email"
                   name="email"
                   autocomplete="email"
@@ -348,23 +342,23 @@ onMounted(async () => {
                 />
                 <BaseInput
                   v-model="formData.phone"
-                  label="Téléphone"
+                  :label="fields.phone.label"
                   type="tel"
                   name="phone"
                   autocomplete="tel"
-                  hint="Format : 06 12 34 56 78 (facultatif)"
+                  :hint="fields.phone.hint"
                   :error="fieldError('phone')"
                 />
                 <BaseDatePicker
                   v-model="formData.birthDate"
-                  label="Date de naissance"
+                  :label="fields.birthDate.label"
                   name="birthDate"
-                  hint="Facultatif (AAAA-MM-JJ)"
+                  :hint="fields.birthDate.hint"
                   :error="fieldError('birthDate')"
                 />
                 <BaseInput
                   v-model="formData.city"
-                  label="Ville"
+                  :label="labels.city.label"
                   name="city"
                   autocomplete="address-level2"
                   required
@@ -375,23 +369,23 @@ onMounted(async () => {
 
             <!-- Étape 2 — Motivations -->
             <div v-else-if="step === 2" class="space-y-5">
-              <h3 class="font-bebas text-2xl text-white">Étape 2 — {{ STEPS[1] }}</h3>
+              <h3 class="font-bebas text-2xl text-white">{{ stepTitle(1) }}</h3>
 
               <div>
                 <label
                   for="volunteer-interests"
                   class="block text-xs font-medium text-gray-300 mb-1"
                 >
-                  Domaines d’intérêt <span class="text-brand-red-light" aria-hidden="true">*</span>
+                  {{ labels.interests.label }} <span class="text-brand-red-light" aria-hidden="true">*</span>
                 </label>
                 <TagInput
                   v-model="formData.interests"
                   input-id="volunteer-interests"
                   :suggestions="INTEREST_SUGGESTIONS"
-                  placeholder="Événementiel, communication… (Entrée pour ajouter)"
+                  :placeholder="labels.interests.placeholder"
                 />
                 <p class="mt-1 text-xs text-gray-500">
-                  Suggestions : événementiel, communication, technique, encadrement, logistique.
+                  {{ labels.interests.hint }}
                 </p>
                 <p v-if="fieldError('interests')" class="mt-1 text-xs text-rose-400" role="alert">
                   {{ fieldError('interests') }}
@@ -400,7 +394,7 @@ onMounted(async () => {
 
               <fieldset class="m-0 border-0 p-0">
                 <legend class="block text-xs font-medium text-gray-300 mb-2">
-                  Disponibilités <span class="text-brand-red-light" aria-hidden="true">*</span>
+                  {{ labels.availability.label }} <span class="text-brand-red-light" aria-hidden="true">*</span>
                 </legend>
                 <div class="flex flex-wrap gap-x-6 gap-y-3">
                   <BaseCheckbox
@@ -423,72 +417,63 @@ onMounted(async () => {
 
               <BaseTextarea
                 v-model="formData.motivations"
-                label="Vos motivations"
+                :label="labels.motivations.label"
                 name="motivations"
                 :rows="4"
-                placeholder="Ce qui vous donne envie de vous engager…"
-                hint="Facultatif — quelques lignes suffisent."
+                :placeholder="labels.motivations.placeholder"
+                :hint="labels.motivations.hint"
                 :error="fieldError('motivations')"
               />
             </div>
 
             <!-- Étape 3 — Compétences -->
             <div v-else-if="step === 3" class="space-y-5">
-              <h3 class="font-bebas text-2xl text-white">Étape 3 — {{ STEPS[2] }}</h3>
+              <h3 class="font-bebas text-2xl text-white">{{ stepTitle(2) }}</h3>
 
               <div>
                 <label for="volunteer-skills" class="block text-xs font-medium text-gray-300 mb-1">
-                  Compétences
+                  {{ labels.skills.label }}
                 </label>
                 <TagInput
                   v-model="formData.skills"
                   input-id="volunteer-skills"
-                  placeholder="Montage vidéo, régie, réseaux sociaux… (Entrée pour ajouter)"
+                  :placeholder="labels.skills.placeholder"
                 />
                 <p class="mt-1 text-xs text-gray-500">
-                  Saisie libre : ajoutez chaque compétence puis appuyez sur Entrée.
+                  {{ labels.skills.hint }}
                 </p>
                 <p v-if="fieldError('skills')" class="mt-1 text-xs text-rose-400" role="alert">
                   {{ fieldError('skills') }}
                 </p>
               </div>
 
-              <BaseSelect
-                v-model="formData.languages"
-                label="Langues parlées"
-                name="languages"
-                :options="LANGUAGE_OPTIONS"
-                hint="Facultatif — la langue principale suffit."
-                :error="fieldError('languages')"
-              />
-
               <div class="flex flex-wrap gap-x-8 gap-y-3">
                 <BaseCheckbox
                   v-model="formData.hasDrivingLicence"
-                  label="Permis de conduire"
+                  :label="labels.drivingLicence.label"
                   input-id="volunteer-driving-licence"
                 />
                 <BaseCheckbox
                   v-model="formData.hasVehicle"
-                  label="Véhicule personnel"
+                  :label="labels.vehicle.label"
                   input-id="volunteer-vehicle"
                 />
               </div>
 
               <BaseTextarea
                 v-model="formData.pastExperience"
-                label="Expérience précédente"
+                :label="labels.pastExperience.label"
                 name="pastExperience"
                 :rows="3"
-                placeholder="Bénévolat, événements, vie associative…"
-                hint="Facultatif."
+                :placeholder="labels.pastExperience.placeholder"
+                :hint="labels.pastExperience.hint"
                 :error="fieldError('pastExperience')"
               />
             </div>
 
             <!-- Étape 4 — Validation -->
             <div v-else class="space-y-5">
-              <h3 class="font-bebas text-2xl text-white">Étape 4 — {{ STEPS[3] }}</h3>
+              <h3 class="font-bebas text-2xl text-white">{{ stepTitle(3) }}</h3>
 
               <p class="text-sm text-gray-400">
                 {{ texts.reviewText }}
@@ -505,23 +490,18 @@ onMounted(async () => {
                 </div>
               </dl>
               <p v-else class="text-sm text-gray-500">
-                Aucune information renseignée pour le moment — revenez aux étapes précédentes.
+                {{ labels.recap.empty }}
               </p>
 
               <div class="border-t border-brand-card-border pt-5">
                 <BaseCheckbox
                   v-model="formData.acceptCgu"
-                  label="J’accepte les conditions d’utilisation et la politique de confidentialité"
+                  :label="forms.terms.label"
                   required
                   input-id="volunteer-cgu"
                 />
                 <p class="mt-1 text-xs text-gray-500">
-                  Consultez les
-                  <RouterLink
-                    to="/mentions-legales#cgu"
-                    class="underline underline-offset-4 transition-colors hover:text-brand-red-light"
-                    >conditions d’utilisation</RouterLink
-                  >.
+                  <RichText :text="forms.terms.details" />
                 </p>
                 <p v-if="fieldError('acceptCgu')" class="mt-1 text-xs text-rose-400" role="alert">
                   {{ fieldError('acceptCgu') }}
@@ -534,13 +514,13 @@ onMounted(async () => {
               class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-brand-card-border pt-6"
             >
               <BaseButton variant="ghost" :disabled="step === 1" @click="previousStep">
-                Précédent
+                {{ labels.previous }}
               </BaseButton>
               <p
                 v-if="!canContinue"
                 class="order-3 w-full text-xs text-gray-500 sm:order-none sm:w-auto"
               >
-                Complétez les champs requis pour continuer.
+                {{ labels.completeRequired }}
               </p>
               <BaseButton
                 v-if="step < STEPS.length"
@@ -548,7 +528,7 @@ onMounted(async () => {
                 :disabled="!canContinue"
                 @click="nextStep"
               >
-                Suivant
+                {{ labels.next }}
               </BaseButton>
               <BaseButton
                 v-else
@@ -556,7 +536,7 @@ onMounted(async () => {
                 variant="primary"
                 :loading="formStore.volunteerState.submitting"
               >
-                Envoyer ma candidature
+                {{ labels.submit }}
               </BaseButton>
             </div>
           </form>

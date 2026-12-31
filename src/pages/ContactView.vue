@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Page Contact — coordonnées du siège social, carte OpenStreetMap,
+ * Page Contact — coordonnées de l'association,
  * formulaire de contact et foire aux questions (FAQ).
  */
 import { onMounted } from 'vue';
@@ -10,15 +10,14 @@ import HeroSection from '@/components/HeroSection.vue';
 import Accordion, { type AccordionItem } from '@/components/ui/Accordion.vue';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
-import { pages } from '@/utils/content';
+import { pages, ui } from '@/utils/content';
 
 const dataStore = useDataStore();
 const appStore = useAppStore();
 
-/** Textes de la page (`pages.contact` de `content.json`) : coordonnées, carte, FAQ. */
+/** Textes de la page (`pages.contact` de `content.json`) : coordonnées, FAQ. */
 const texts = pages.contact;
 const CONTACT_INFO = texts.details.items;
-const MAP = texts.details.map;
 const faqItems: AccordionItem[] = texts.faq.items;
 
 onMounted(async () => {
@@ -26,10 +25,10 @@ onMounted(async () => {
   try {
     await dataStore.loadAll();
     if (dataStore.error) {
-      appStore.showToast('Erreur chargement données', 'error');
+      appStore.showToast(ui.common.loadError, 'error');
     }
   } catch {
-    appStore.showToast('Erreur chargement données', 'error');
+    appStore.showToast(ui.common.loadError, 'error');
   } finally {
     appStore.setLoading(false);
   }
@@ -44,7 +43,7 @@ onMounted(async () => {
     <section class="max-w-6xl mx-auto px-4 py-10 md:py-14" aria-labelledby="contact-infos">
       <div class="grid gap-8 lg:grid-cols-2">
         <!-- Coordonnées -->
-        <div class="glass-card rounded-2xl p-6 md:p-8">
+        <div class="glass-card self-start rounded-2xl p-6 md:p-8">
           <p
             class="font-rajdhani text-xs font-bold uppercase tracking-[0.25em] text-brand-red-light"
           >
@@ -63,6 +62,8 @@ onMounted(async () => {
                 <a
                   v-if="item.href"
                   :href="item.href"
+                  :target="/^https?:/.test(item.href) ? '_blank' : undefined"
+                  :rel="/^https?:/.test(item.href) ? 'noopener noreferrer' : undefined"
                   class="underline underline-offset-4 transition-colors hover:text-brand-red-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red rounded"
                 >
                   {{ item.value }}
@@ -71,27 +72,6 @@ onMounted(async () => {
               </dd>
             </div>
           </dl>
-
-          <div class="mt-6 overflow-hidden rounded-xl border border-brand-card-border">
-            <iframe
-              :src="MAP.embedUrl"
-              :title="MAP.title"
-              class="h-72 w-full border-0"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-            ></iframe>
-          </div>
-          <p class="mt-2 text-xs text-gray-500">
-            {{ MAP.caption }}
-            <a
-              :href="MAP.linkUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="underline underline-offset-4 transition-colors hover:text-brand-red-light"
-            >
-              {{ MAP.linkLabel }}
-            </a>
-          </p>
         </div>
 
         <!-- Formulaire -->

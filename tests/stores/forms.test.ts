@@ -1,8 +1,11 @@
 import { createPinia, setActivePinia } from 'pinia';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useFormStore } from '@/stores/forms';
 import type { AdhesionAssoData, AdhesionIndivData, VolunteerFormData } from '@/types';
+import { content } from '@/utils/content';
+
+const initialEndpoint = content.site.contactEndpoint;
 
 const validContact = {
   name: 'Jean Dupont',
@@ -22,7 +25,6 @@ const validVolunteer: VolunteerFormData = {
   availability: ['jour'],
   motivations: 'Aider',
   skills: ['tech'],
-  languages: 'Français',
   hasDrivingLicence: true,
   hasVehicle: false,
   pastExperience: 'Bénévole 2023',
@@ -64,17 +66,29 @@ describe('useFormStore', () => {
     vi.restoreAllMocks();
   });
 
-  it('submitContact valide, persiste puis réinitialise le formulaire', async () => {
+  /** Simule la réponse du programme Google. */
+  function mockEndpoint(body: unknown, ok = true) {
+    content.site.contactEndpoint = 'https://script.google.com/macros/s/test/exec';
+    const fetchMock = vi.fn().mockResolvedValue({ ok, json: async () => body });
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  }
+
+  afterEach(() => {
+    content.site.contactEndpoint = initialEndpoint;
+    vi.unstubAllGlobals();
+  });
+
+  it('submitContact envoie le message puis réinitialise le formulaire', async () => {
+    const fetchMock = mockEndpoint({ ok: true });
     const store = useFormStore();
     const result = await store.submitContact(validContact);
     expect(result).toBe(true);
     expect(store.contactState.success).toBe(true);
     expect(store.contactState.error).toBeNull();
     expect(store.contact.name).toBe(''); // réinitialisé après envoi
-    const stored = JSON.parse(localStorage.getItem('tec_contacts') ?? '[]');
-    expect(stored).toHaveLength(1);
-    expect(stored[0]).toMatchObject(validContact);
-    expect(stored[0].submittedAt).toBeTruthy();
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject(validContact);
+    expect(localStorage.getItem('tec_contacts')).toBeNull(); // rien ne reste sur le poste
   });
 
   it('submitContact rejette un email invalide sans persister', async () => {
@@ -87,30 +101,53 @@ describe('useFormStore', () => {
   });
 
   it('submitContact valide sans payload (utilise l’état du store)', async () => {
+    mockEndpoint({ ok: true });
     const store = useFormStore();
     Object.assign(store.contact, validContact);
     await expect(store.submitContact()).resolves.toBe(true);
   });
 
-  it('submitContact signale un stockage local indisponible', async () => {
+  it.each([
+    ['le programme refuse', { ok: false, error: 'limit' }, true],
+    ['Google répond en erreur', null, false],
+  ])('submitContact ne confirme jamais l’envoi si %s', async (_cas, body, ok) => {
+    mockEndpoint(body, ok);
     const store = useFormStore();
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('quota');
-    });
-    const result = await store.submitContact(validContact);
-    expect(result).toBe(false);
-    expect(store.contactState.error).toContain('stockage local indisponible');
+    expect(await store.submitContact(validContact)).toBe(false);
+    expect(store.contactState.success).toBe(false);
+    expect(store.contactState.error).toContain('contact@toulouse-esport-connect.fr');
+    expect(store.contact.message).toBe('Hello'); // le texte saisi est conservé
   });
 
-  it('submitVolunteer valide le schema complet et persiste', async () => {
+  it('submitContact échoue clairement si l’adresse n’est pas renseignée', async () => {
+    const fetchMock = mockEndpoint({ ok: true });
+    content.site.contactEndpoint = '';
+    const store = useFormStore();
+    expect(await store.submitContact(validContact)).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('submitVolunteer envoie la candidature puis réinitialise le formulaire', async () => {
+    const fetchMock = mockEndpoint({ ok: true });
     const store = useFormStore();
     const result = await store.submitVolunteer(validVolunteer);
     expect(result).toBe(true);
     expect(store.volunteerState.success).toBe(true);
-    const stored = JSON.parse(localStorage.getItem('tec_volunteers') ?? '[]');
-    expect(stored).toHaveLength(1);
-    expect(stored[0]).toMatchObject({ firstName: 'Jean', acceptCgu: true });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+      type: 'benevole',
+      firstName: 'Jean',
+      availability: ['Journée'], // libellé lisible dans le tableau
+    });
+    expect(localStorage.getItem('tec_volunteers')).toBeNull(); // rien ne reste sur le poste
     expect(store.volunteer.firstName).toBe(''); // réinitialisé après envoi
+  });
+
+  it('submitVolunteer ne confirme jamais l’envoi si le programme refuse', async () => {
+    mockEndpoint({ ok: false, error: 'invalid' });
+    const store = useFormStore();
+    expect(await store.submitVolunteer(validVolunteer)).toBe(false);
+    expect(store.volunteerState.error).toContain('contact@toulouse-esport-connect.fr');
+    expect(store.volunteer.firstName).toBe('Jean'); // la saisie est conservée
   });
 
   it('submitVolunteer rejette un payload incomplet', async () => {
@@ -156,6 +193,7 @@ describe('useFormStore', () => {
   });
 
   it('les actions reset réinitialisent formulaires et états', async () => {
+    mockEndpoint({ ok: true });
     const store = useFormStore();
     await store.submitContact(validContact);
     store.contactState.error = 'x';

@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 
 import { LOGO_PLACEHOLDER } from '@/utils/constants';
+import { format, ui } from '@/utils/content';
 import { capitalize } from '@/utils/helpers';
 import { publicUrl } from '@/utils/paths';
 import type { Association } from '@/types';
@@ -40,7 +41,7 @@ function onLogoError(event: Event): void {
     <div class="flex items-start gap-4">
       <img
         :src="publicUrl(association.logo)"
-        :alt="`Logo de ${association.name}`"
+        :alt="format(ui.associations.logoAlt, { name: association.name })"
         loading="lazy"
         class="h-14 w-14 shrink-0 rounded-md bg-white/60 object-contain p-1"
         :class="association.imgClass"
@@ -60,11 +61,14 @@ function onLogoError(event: Event): void {
       </div>
     </div>
 
-    <p class="mt-4 text-sm text-[#333] line-clamp-3 flex-1">
-      {{ association.description }}
-    </p>
+    <!-- flex-1 sur le parent : sur le paragraphe lui-même, il annule la coupe à 3 lignes -->
+    <div class="mt-4 flex-1">
+      <p class="text-sm text-[#333] line-clamp-3">
+        {{ association.description }}
+      </p>
+    </div>
 
-    <ul v-if="games.length > 0" class="mt-4 flex flex-wrap gap-1.5" aria-label="Jeux pratiqués">
+    <ul v-if="games.length > 0" class="mt-4 flex flex-wrap gap-1.5" :aria-label="ui.associations.games">
       <li
         v-for="game in games.slice(0, 4)"
         :key="game"
@@ -80,10 +84,10 @@ function onLogoError(event: Event): void {
     <button
       type="button"
       class="btn-red btn-sm mt-5 self-start"
-      :aria-label="`Voir la fiche détaillée de ${association.name}`"
+      :aria-label="format(ui.associations.viewDetailsOf, { name: association.name })"
       @click="emit('open')"
     >
-      Voir la fiche
+      {{ ui.associations.viewDetails }}
     </button>
   </article>
 </template>

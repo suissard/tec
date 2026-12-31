@@ -8,6 +8,7 @@ import { computed, ref } from 'vue';
 
 import { useCountUp } from '@/composables/useCountUp';
 import { useIntersectionObserver } from '@/composables/useIntersectionObserver';
+import { ui } from '@/utils/content';
 import { formatNumber } from '@/utils/helpers';
 
 /** Un compteur affiché dans le bandeau */
@@ -49,7 +50,7 @@ const displayed = useCountUp(() => props.stats.map((stat) => stat.value), isInte
   <section
     ref="sectionRef"
     class="max-w-6xl mx-auto px-4 py-12 md:py-16"
-    aria-label="Chiffres clés du réseau"
+    :aria-label="ui.stats.network"
   >
     <dl class="grid grid-cols-1 gap-6" :class="gridClasses">
       <div

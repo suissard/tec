@@ -5,7 +5,7 @@ import {
   type RouteRecordRaw,
 } from 'vue-router';
 
-import { content, pages } from '@/utils/content';
+import { content, format, pages, ui } from '@/utils/content';
 
 /**
  * Routage History API (HTML5), avec deux replis hash (`/#/…`) :
@@ -21,8 +21,8 @@ export enum routeNames {
   Home = 'home',
   Associations = 'associations',
   Events = 'events',
-  News = 'news',
   About = 'about',
+  Services = 'services',
   Contact = 'contact',
   Legal = 'legal',
   Volunteer = 'volunteer',
@@ -62,16 +62,16 @@ const routes: RouteRecordRaw[] = [
     meta: { ...pages.events.meta },
   },
   {
-    path: '/actualites',
-    name: routeNames.News,
-    component: () => import('@/pages/NewsView.vue'),
-    meta: { ...pages.news.meta },
-  },
-  {
     path: '/qui-sommes-nous',
     name: routeNames.About,
     component: () => import('@/pages/AboutView.vue'),
     meta: { ...pages.about.meta },
+  },
+  {
+    path: '/services',
+    name: routeNames.Services,
+    component: () => import('@/pages/ServicesView.vue'),
+    meta: { ...pages.services.meta },
   },
   {
     path: '/contact',
@@ -120,7 +120,7 @@ function upsertMeta(attribute: 'name' | 'property', key: string, content: string
 
 /** Applique le titre + les meta description/OG de la route courante. */
 function applySeo(title: string, description: string): void {
-  const documentTitle = `${title} | TEC`;
+  const documentTitle = format(ui.common.documentTitle, { title });
   document.title = documentTitle;
   upsertMeta('name', 'description', description);
   upsertMeta('property', 'og:title', documentTitle);

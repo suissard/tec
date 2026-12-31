@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import { useModal } from '@/composables/useModal';
 import { useAppStore } from '@/stores/app';
 import { IMAGE_PLACEHOLDER } from '@/utils/constants';
+import { format, ui } from '@/utils/content';
 import { formatDateLong } from '@/utils/helpers';
 import type { NewsItem } from '@/types';
 
@@ -103,9 +104,9 @@ async function copyLink(): Promise<void> {
     } else {
       throw new Error('API Clipboard indisponible');
     }
-    appStore.showToast('Lien copié dans le presse-papier !', 'success');
+    appStore.showToast(ui.news.linkCopied, 'success');
   } catch {
-    appStore.showToast('Impossible de copier le lien (presse-papier indisponible).', 'error');
+    appStore.showToast(ui.news.copyFailed, 'error');
   }
 }
 </script>
@@ -116,7 +117,7 @@ async function copyLink(): Promise<void> {
     <div class="relative aspect-video overflow-hidden rounded-2xl">
       <img
         :src="imageUrl"
-        :alt="`Illustration : ${news.title}`"
+        :alt="format(ui.news.imageAlt, { title: news.title })"
         class="h-full w-full object-cover"
         @error="onImageError"
       />
@@ -130,16 +131,16 @@ async function copyLink(): Promise<void> {
     <header>
       <h3 class="font-bebas text-2xl sm:text-3xl text-white leading-tight">{{ news.title }}</h3>
       <p class="mt-2 text-xs text-gray-500">
-        <span class="sr-only">Auteur : </span>{{ news.author }}
+        <span class="sr-only">{{ ui.news.author }}&nbsp;</span>{{ news.author }}
         <span aria-hidden="true">·</span>
         <time :datetime="news.date">{{ longDate }}</time>
         <span aria-hidden="true">·</span>
-        <span class="whitespace-nowrap">⏱ {{ readTime }} min de lecture</span>
+        <span class="whitespace-nowrap">⏱ {{ format(ui.news.readTime, { minutes: readTime }) }}</span>
       </p>
     </header>
 
     <!-- Contenu complet -->
-    <section aria-label="Contenu de l’article">
+    <section :aria-label="ui.news.contentLabel">
       <div
         v-if="isHtmlContent"
         class="tec-article-content text-sm text-gray-300 leading-relaxed [&_a]:text-brand-red-light [&_a]:underline [&_p+p]:mt-3 [&_ul]:list-disc [&_ul]:pl-5 [&_h2]:font-bebas [&_h2]:text-xl [&_h2]:text-white [&_h3]:font-rajdhani [&_h3]:text-base"
@@ -151,9 +152,9 @@ async function copyLink(): Promise<void> {
     </section>
 
     <!-- Partage -->
-    <section aria-label="Partager cet article" class="border-t border-brand-card-border pt-5">
+    <section :aria-label="ui.news.shareLabel" class="border-t border-brand-card-border pt-5">
       <h4 class="font-rajdhani text-sm font-bold uppercase tracking-wider text-gray-300 mb-3">
-        Partager
+        {{ ui.news.share }}
       </h4>
       <div class="flex flex-wrap gap-2">
         <a
@@ -161,35 +162,35 @@ async function copyLink(): Promise<void> {
           target="_blank"
           rel="noopener noreferrer"
           class="rounded-xl border border-brand-card-border bg-white/[0.03] px-4 py-2 text-xs font-rajdhani font-bold uppercase tracking-wider text-gray-200 hover:border-brand-red/60 hover:text-white transition-colors"
-          :aria-label="`Partager « ${news.title} » sur X (nouvel onglet)`"
+          :aria-label="format(ui.news.shareOn, { title: news.title, network: 'X' })"
         >
-          𝕏 Twitter
+          {{ ui.news.shareX }}
         </a>
         <a
           :href="facebookUrl"
           target="_blank"
           rel="noopener noreferrer"
           class="rounded-xl border border-brand-card-border bg-white/[0.03] px-4 py-2 text-xs font-rajdhani font-bold uppercase tracking-wider text-gray-200 hover:border-brand-red/60 hover:text-white transition-colors"
-          :aria-label="`Partager « ${news.title} » sur Facebook (nouvel onglet)`"
+          :aria-label="format(ui.news.shareOn, { title: news.title, network: 'Facebook' })"
         >
-          Facebook
+          {{ ui.news.shareFacebook }}
         </a>
         <a
           :href="linkedinUrl"
           target="_blank"
           rel="noopener noreferrer"
           class="rounded-xl border border-brand-card-border bg-white/[0.03] px-4 py-2 text-xs font-rajdhani font-bold uppercase tracking-wider text-gray-200 hover:border-brand-red/60 hover:text-white transition-colors"
-          :aria-label="`Partager « ${news.title} » sur LinkedIn (nouvel onglet)`"
+          :aria-label="format(ui.news.shareOn, { title: news.title, network: 'LinkedIn' })"
         >
-          LinkedIn
+          {{ ui.news.shareLinkedin }}
         </a>
         <button
           type="button"
           class="rounded-xl border border-brand-red/50 px-4 py-2 text-xs font-rajdhani font-bold uppercase tracking-wider text-brand-red-light hover:bg-brand-red/10 transition-colors focus-visible:outline-none"
-          :aria-label="`Copier le lien de l’article « ${news.title} »`"
+          :aria-label="format(ui.news.copyLinkOf, { title: news.title })"
           @click="copyLink()"
         >
-          Copier le lien
+          {{ ui.news.copyLink }}
         </button>
       </div>
     </section>
@@ -200,7 +201,7 @@ async function copyLink(): Promise<void> {
         class="rounded-xl border border-brand-card-border px-6 py-2.5 text-sm font-rajdhani font-bold uppercase tracking-wider text-gray-300 hover:text-white hover:border-brand-red/60 transition-colors focus-visible:outline-none"
         @click="close()"
       >
-        Fermer
+        {{ ui.common.close }}
       </button>
     </div>
   </article>

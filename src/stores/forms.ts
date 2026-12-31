@@ -2,6 +2,8 @@ import { reactive } from 'vue';
 import { defineStore } from 'pinia';
 
 import { STORAGE_KEYS } from '@/utils/constants';
+import { sendContactMessage, sendVolunteerApplication } from '@/services/contact';
+import { format, forms } from '@/utils/content';
 import {
   adhesionAssoSchema,
   adhesionIndivSchema,
@@ -32,7 +34,6 @@ const EMPTY_VOLUNTEER: VolunteerFormData = {
   availability: [],
   motivations: '',
   skills: [],
-  languages: '',
   hasDrivingLicence: false,
   hasVehicle: false,
   pastExperience: '',
@@ -67,33 +68,24 @@ const EMPTY_ADHESION_ASSO: AdhesionAssoData = {
   acceptCgu: false,
 };
 
-/** Domaines d'intérêt d'un bénévole (checkboxes de l'étape « Motivations »). */
-export const VOLUNTEER_INTERESTS = [
-  'Événementiel',
-  'Communication',
-  'Technique',
-  'Encadrement',
-  'Logistique',
-] as const;
-
 /** Créneaux de disponibilité d'un bénévole. */
 export const VOLUNTEER_AVAILABILITIES = [
-  { id: 'jour', label: 'Journée' },
-  { id: 'soir', label: 'Soirée' },
-  { id: 'weekend', label: 'Week-end' },
+  { id: 'jour', label: forms.volunteer.availability.options.jour },
+  { id: 'soir', label: forms.volunteer.availability.options.soir },
+  { id: 'weekend', label: forms.volunteer.availability.options.weekend },
 ] as const;
 
 /** Montants de cotisation proposés à l'adhésion individuelle. */
 export const CONTRIBUTION_OPTIONS = [
-  { value: '1', label: '1 € / an — Membre individuel (bénévole)' },
-  { value: '5', label: '5 € / an — Membre sympathisant' },
+  { value: '1', label: forms.adhesion.contribution.options[1] },
+  { value: '5', label: forms.adhesion.contribution.options[5] },
 ] as const;
 
 /** Moyens de paiement (stub — aucun paiement en ligne). */
 export const PAYMENT_OPTIONS = [
-  { value: 'cb', label: 'Carte bancaire' },
-  { value: 'cheque', label: 'Chèque' },
-  { value: 'virement', label: 'Virement' },
+  { value: 'cb', label: forms.adhesion.paymentMethod.options.cb },
+  { value: 'cheque', label: forms.adhesion.paymentMethod.options.cheque },
+  { value: 'virement', label: forms.adhesion.paymentMethod.options.virement },
 ] as const;
 
 function createState(): FormSubmissionState {
@@ -114,7 +106,7 @@ function firstError(errors: Record<string, string>): string | null {
 /** Convertit les erreurs Zod en message utilisateur lisible. */
 function validationError(errors: Record<string, string>): string {
   const first = firstError(errors);
-  return first ? `Formulaire incomplet : ${first}` : 'Formulaire invalide.';
+  return first ? format(forms.messages.incomplete, { message: first }) : forms.messages.invalid;
 }
 
 /**
@@ -132,14 +124,14 @@ function persistToStorage<T>(key: string, payload: T): void {
     entries.push({ ...payload, submittedAt: new Date().toISOString() });
     window.localStorage.setItem(key, JSON.stringify(entries));
   } catch {
-    throw new Error('Impossible d’enregistrer votre demande (stockage local indisponible).');
+    throw new Error(forms.messages.storageUnavailable);
   }
 }
 
 /**
  * Store des formulaires (contact, bénévolat, adhésion).
- * Chaque soumission validée est persistée dans localStorage
- * (`tec_contacts`, `tec_volunteers`, `tec_adhesions`), puis le formulaire est réinitialisé.
+ * Contact et bénévolat sont envoyés au bureau (`services/contact`) ; l'adhésion, gérée
+ * par Yapla, reste seulement persistée dans localStorage (`tec_adhesions`), puis le formulaire est réinitialisé.
  * La validation métier repose sur les schemas Zod de `utils/validation`.
  */
 export const useFormStore = defineStore('forms', () => {
@@ -156,7 +148,7 @@ export const useFormStore = defineStore('forms', () => {
 
   /* -------------------------------------------------------------- actions */
   /**
-   * Soumet le formulaire de contact (validation + persistance).
+   * Soumet le formulaire de contact (validation + envoi au programme Google).
    * @param data Payload fourni par le composant (synchronisé dans le store avant validation).
    * @returns `true` si la soumission a réussi, `false` sinon (`contactState.error` renseigné)
    */
@@ -176,18 +168,17 @@ export const useFormStore = defineStore('forms', () => {
       !contact.message.trim()
     ) {
       contactState.submitting = false;
-      contactState.error =
-        'Merci de renseigner votre nom, un sujet, un email valide et un message.';
+      contactState.error = forms.contact.incomplete;
       return false;
     }
 
     try {
-      persistToStorage(STORAGE_KEYS.contacts, { ...contact });
+      await sendContactMessage({ ...contact });
       resetContact();
       contactState.success = true;
       return true;
-    } catch (error) {
-      contactState.error = error instanceof Error ? error.message : 'Envoi impossible.';
+    } catch {
+      contactState.error = forms.contact.sendFailed;
       return false;
     } finally {
       contactState.submitting = false;
@@ -195,11 +186,12 @@ export const useFormStore = defineStore('forms', () => {
   }
 
   /**
-   * Soumet la candidature bénévole (validation Zod + persistance).
+   * Soumet la candidature bénévole (validation Zod + envoi au programme Google).
    * @param data Payload du formulaire multi-étapes (optionnel : état du store sinon).
+   * @param trap Champ piège invisible (rempli uniquement par les robots)
    * @returns `true` si la soumission a réussi, `false` sinon (`volunteerState.error` renseigné)
    */
-  async function submitVolunteer(data?: VolunteerFormData): Promise<boolean> {
+  async function submitVolunteer(data?: VolunteerFormData, trap = ''): Promise<boolean> {
     if (data) {
       Object.assign(volunteer, data);
     }
@@ -216,17 +208,15 @@ export const useFormStore = defineStore('forms', () => {
     }
 
     try {
-      persistToStorage(STORAGE_KEYS.volunteers, {
-        ...volunteer,
-        interests: [...volunteer.interests],
-        availability: [...volunteer.availability],
-        skills: [...volunteer.skills],
-      });
+      const availability = VOLUNTEER_AVAILABILITIES.filter(({ id }) =>
+        volunteer.availability.includes(id)
+      ).map(({ label }) => label);
+      await sendVolunteerApplication({ ...volunteer }, availability, trap);
       resetVolunteer();
       volunteerState.success = true;
       return true;
-    } catch (error) {
-      volunteerState.error = error instanceof Error ? error.message : 'Envoi impossible.';
+    } catch {
+      volunteerState.error = forms.volunteer.sendFailed;
       return false;
     } finally {
       volunteerState.submitting = false;
@@ -265,7 +255,7 @@ export const useFormStore = defineStore('forms', () => {
       adhesionState.success = true;
       return true;
     } catch (error) {
-      adhesionState.error = error instanceof Error ? error.message : 'Envoi impossible.';
+      adhesionState.error = error instanceof Error ? error.message : forms.messages.sendFailed;
       return false;
     } finally {
       adhesionState.submitting = false;

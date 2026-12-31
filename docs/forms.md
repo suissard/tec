@@ -68,7 +68,9 @@ interface ValidationResult<T> {
 
 - Validation **locale** (complément des attributs natifs `required` / `type="email"`),
   erreurs révélées champ par champ (`role="alert"`, `aria-describedby`).
-- Persistance : tableau horodaté **`tec_contacts`**.
+- Envoi : `services/contact.ts` → programme Google `scripts/google/formulaire-contact.gs`
+  (ligne dans un Google Sheet + mail). Adresse : `site.contactEndpoint` dans `content.json` ;
+  vide = le formulaire affiche une erreur au lieu d'une fausse confirmation.
 - Retour : message de succès + `appStore.showToast('Message envoyé !', 'success')`.
 
 ---
@@ -84,7 +86,7 @@ interface ValidationResult<T> {
 |---|---|---|
 | 1 — Profil | `volunteerProfileSchema` | `firstName`, `lastName`, `email`, `phone?`, `birthDate?`, `city` |
 | 2 — Motivations | `volunteerMotivationsSchema` | `interests[]` (≥ 1), `availability[]` (`jour\|soir\|weekend`, ≥ 1), `motivations?` |
-| 3 — Compétences | `volunteerSkillsSchema` | `skills[]`, `languages?`, `hasDrivingLicence`, `hasVehicle`, `pastExperience?` |
+| 3 — Compétences | `volunteerSkillsSchema` | `skills[]`, `hasDrivingLicence`, `hasVehicle`, `pastExperience?` |
 | 4 — Validation | `volunteerConsentSchema` | `acceptCgu` (obligatoire) |
 
 `volunteerSchema` = union des 4 (utilisé par `submitVolunteer` à l'envoi final).
@@ -100,9 +102,9 @@ interface ValidationResult<T> {
   la saisie survit à un rechargement ou une navigation ; `formData` est la `Ref`
   du brouillon (chaque frappe est écrite).
 - **Envoi** : `submit()` → `formStore.submitVolunteer()` → panneau de
-  confirmation (`aria-live`) + redirection différée vers l'accueil.
+  confirmation (`aria-live`).
 - **Réinitialisation** : le brouillon est vidé (`draft.remove()` + défaut) après
-  succès ; l'historique complet est archivé dans **`tec_volunteers`**.
+  succès ; l'historique complet est ajouté par le programme Google dans l'onglet « Bénévoles ».
 
 ```ts
 import { validateForm, volunteerStepSchemas } from '@/utils/validation';
@@ -113,7 +115,7 @@ if (!valid) { /* mappe errors → fieldError() */ }
 
 ### Constantes d'UI (exportées par `stores/forms.ts`)
 
-- `VOLUNTEER_INTERESTS` : Événementiel, Communication, Technique, Encadrement, Logistique.
+- `VOLUNTEER_INTERESTS` : Événementiel, Communication, Administratif, Commercial, Créatif, Logistique.
 - `VOLUNTEER_AVAILABILITIES` : `{ id: 'jour'|'soir'|'weekend', label }` — **ids alignés
   sur `z.enum(['jour','soir','weekend'])`** (ne pas renommer sans changer le schema).
 
@@ -177,8 +179,6 @@ Cotisation affichée : **50 € / an — entité morale**.
 | Clé (`STORAGE_KEYS`) | Contenu | Écrit par |
 |---|---|---|
 | `tec_cookie_consent` | `'granted' \| 'denied' \| 'pending'` | `useCookieConsent` |
-| `tec_contacts` | tableau `{ …ContactFormData, submittedAt }` | `submitContact` |
-| `tec_volunteers` | tableau `{ …VolunteerFormData, submittedAt }` | `submitVolunteer` |
 | `tec_volunteer_draft` | `VolunteerFormData` (brouillon de saisie) | `useLocalStorage` (VolunteerView) |
 | `tec_adhesions` | tableau `{ …data, kind, submittedAt }` | `submitAdhesion` |
 

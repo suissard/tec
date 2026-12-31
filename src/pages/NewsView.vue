@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /**
+ * NON PUBLIÉE : page retirée du site (plus de route ni de lien), gardée pour un retour éventuel.
  * Page Actualités — mise en éditoriale : article à la une + grille 2 colonnes
  * (pagination 9 par page) et barre latérale (catégories, auteurs, archives
  * par mois, newsletter). Fiche d'article ouverte en modale + JSON-LD NewsArticle.
@@ -18,7 +19,7 @@ import RichText from '@/components/ui/RichText.vue';
 import { useModal } from '@/composables/useModal';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
-import { content, pages } from '@/utils/content';
+import { content, pages, ui } from '@/utils/content';
 import { injectJsonLd, removeJsonLd } from '@/utils/seo';
 import { parseIsoDate } from '@/utils/helpers';
 import type { NewsItem } from '@/types';
@@ -52,7 +53,7 @@ const categoryOptions = computed<CategoryOption[]>(() => {
 /** Auteurs uniques (sélecteur de la barre latérale). */
 const authorOptions = computed<SelectOption[]>(() => {
   const unique = [...new Set(dataStore.news.map((item) => item.author))].sort((a, b) =>
-    a.localeCompare(b, 'fr')
+    a.localeCompare(b, content.site.locale)
   );
   return [
     { value: '', label: texts.sidebar.allAuthors },
@@ -98,7 +99,7 @@ interface ArchiveEntry {
 
 /** Regroupe les actualités par mois de publication (décroissant). */
 const archives = computed<ArchiveEntry[]>(() => {
-  const formatter = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
+  const formatter = new Intl.DateTimeFormat(content.site.locale, { month: 'long', year: 'numeric' });
   const groups = new Map<string, ArchiveEntry>();
 
   for (const item of dataStore.sortedNews) {
@@ -164,10 +165,10 @@ onMounted(async () => {
   try {
     await dataStore.loadAll();
     if (dataStore.error) {
-      appStore.showToast('Erreur chargement données', 'error');
+      appStore.showToast(ui.common.loadError, 'error');
     }
   } catch {
-    appStore.showToast('Erreur chargement données', 'error');
+    appStore.showToast(ui.common.loadError, 'error');
   } finally {
     appStore.setLoading(false);
   }
@@ -210,7 +211,7 @@ onBeforeUnmount(() => {
     <div class="grid gap-8 lg:grid-cols-12">
       <!-- Colonne principale -->
       <div class="lg:col-span-8">
-        <h2 class="sr-only">Toutes les actualités</h2>
+        <h2 class="sr-only">{{ ui.news.allTitle }}</h2>
 
         <!-- État vide -->
         <div v-if="filtered.length === 0" class="glass-card rounded-2xl p-10 text-center">
@@ -254,21 +255,21 @@ onBeforeUnmount(() => {
             <Pagination
               v-model="page"
               :total-pages="totalPages"
-              label="Pagination des actualités"
+              :label="ui.news.pagination"
             />
           </div>
         </template>
       </div>
 
       <!-- Barre latérale -->
-      <aside class="lg:col-span-4 space-y-6" aria-label="Filtres et archives">
+      <aside class="lg:col-span-4 space-y-6" :aria-label="ui.news.sidebarLabel">
         <!-- Catégories -->
         <section class="glass-card rounded-2xl p-5" aria-labelledby="news-categories">
           <h2 id="news-categories" class="font-bebas text-xl text-white mb-3">{{ texts.sidebar.categoriesTitle }}</h2>
           <CategoryFilter
             v-model:selected="selectedCategories"
             :options="categoryOptions"
-            legend="Filtrer par catégorie"
+            :legend="ui.news.filterByCategory"
             :hide-legend="true"
           />
         </section>

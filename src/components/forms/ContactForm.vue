@@ -9,15 +9,21 @@ import { reactive, ref } from 'vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import { useAppStore } from '@/stores/app';
 import { useFormStore } from '@/stores/forms';
+import { forms } from '@/utils/content';
 import type { ContactFormData } from '@/types';
 
 type ContactFieldErrors = Partial<Record<keyof ContactFormData, string>>;
+
+/** Textes du formulaire (`forms.contact` de `content.json`). */
+const texts = forms.contact;
 
 const appStore = useAppStore();
 const formStore = useFormStore();
 
 const formData = reactive<ContactFormData>({ name: '', email: '', subject: '', message: '' });
 const errors = reactive<ContactFieldErrors>({});
+/** Champ piège (invisible) : un robot le remplit, un visiteur non. */
+const trap = ref('');
 const submitError = ref('');
 const successMessage = ref('');
 
@@ -26,14 +32,14 @@ const inputClasses =
 
 /** Validation manuelle (complément des attributs `required` / `type="email"`). */
 function validate(): boolean {
-  errors.name = formData.name.trim() ? '' : 'Merci d’indiquer votre nom.';
+  errors.name = formData.name.trim() ? '' : texts.name.error;
   errors.email = !formData.email.trim()
-    ? 'Merci d’indiquer votre adresse email.'
+    ? texts.email.error
     : formData.email.includes('@')
       ? ''
-      : 'L’adresse email doit contenir « @ ».';
-  errors.subject = formData.subject.trim() ? '' : 'Merci d’indiquer un sujet.';
-  errors.message = formData.message.trim() ? '' : 'Merci de rédiger un message.';
+      : texts.email.invalid;
+  errors.subject = formData.subject.trim() ? '' : texts.subject.error;
+  errors.message = formData.message.trim() ? '' : texts.message.error;
 
   return !Object.values(errors).some(Boolean);
 }
@@ -57,21 +63,21 @@ async function submit(): Promise<void> {
   submitError.value = '';
 
   if (!validate()) {
-    submitError.value = 'Merci de corriger les champs signalés.';
+    submitError.value = texts.fixErrors;
     return;
   }
 
-  const submitted = await formStore.submitContact({ ...formData });
+  const submitted = await formStore.submitContact({ ...formData, trap: trap.value });
 
   if (submitted) {
-    successMessage.value = 'Message envoyé ! Nous vous répondrons au plus vite.';
-    appStore.showToast('Message envoyé !', 'success');
+    successMessage.value = texts.success;
+    appStore.showToast(texts.successToast, 'success');
     resetForm();
     return;
   }
 
   submitError.value =
-    formStore.contactState.error ?? 'Envoi impossible pour le moment. Réessayez plus tard.';
+    formStore.contactState.error ?? texts.sendFailed;
   appStore.showToast(submitError.value, 'error');
 }
 </script>
@@ -80,12 +86,21 @@ async function submit(): Promise<void> {
   <form
     class="flex flex-col gap-5"
     novalidate
-    aria-label="Formulaire de contact"
+    :aria-label="texts.formLabel"
     @submit.prevent="submit"
   >
+    <input
+      v-model="trap"
+      type="text"
+      name="company-website"
+      tabindex="-1"
+      autocomplete="off"
+      aria-hidden="true"
+      class="hidden"
+    />
     <div>
       <label for="contact-name" class="block text-xs font-medium text-gray-300 mb-1">
-        Votre nom <span class="text-brand-red-light">*</span>
+        {{ texts.name.label }} <span class="text-brand-red-light">*</span>
       </label>
       <input
         id="contact-name"
@@ -94,7 +109,7 @@ async function submit(): Promise<void> {
         name="name"
         autocomplete="name"
         required
-        placeholder="Jean Dupont"
+        :placeholder="texts.name.placeholder"
         :class="inputClasses"
         :aria-invalid="errors.name ? 'true' : undefined"
         :aria-describedby="errors.name ? 'contact-name-error' : undefined"
@@ -106,7 +121,7 @@ async function submit(): Promise<void> {
 
     <div>
       <label for="contact-email" class="block text-xs font-medium text-gray-300 mb-1">
-        Adresse email <span class="text-brand-red-light">*</span>
+        {{ texts.email.label }} <span class="text-brand-red-light">*</span>
       </label>
       <input
         id="contact-email"
@@ -115,7 +130,7 @@ async function submit(): Promise<void> {
         name="email"
         autocomplete="email"
         required
-        placeholder="jean.dupont@email.fr"
+        :placeholder="texts.email.placeholder"
         :class="inputClasses"
         :aria-invalid="errors.email ? 'true' : undefined"
         :aria-describedby="errors.email ? 'contact-email-error' : undefined"
@@ -132,7 +147,7 @@ async function submit(): Promise<void> {
 
     <div>
       <label for="contact-subject" class="block text-xs font-medium text-gray-300 mb-1">
-        Sujet <span class="text-brand-red-light">*</span>
+        {{ texts.subject.label }} <span class="text-brand-red-light">*</span>
       </label>
       <input
         id="contact-subject"
@@ -140,7 +155,7 @@ async function submit(): Promise<void> {
         type="text"
         name="subject"
         required
-        placeholder="Partenariat, question, adhésion…"
+        :placeholder="texts.subject.placeholder"
         :class="inputClasses"
         :aria-invalid="errors.subject ? 'true' : undefined"
         :aria-describedby="errors.subject ? 'contact-subject-error' : undefined"
@@ -157,7 +172,7 @@ async function submit(): Promise<void> {
 
     <div>
       <label for="contact-message" class="block text-xs font-medium text-gray-300 mb-1">
-        Message <span class="text-brand-red-light">*</span>
+        {{ texts.message.label }} <span class="text-brand-red-light">*</span>
       </label>
       <textarea
         id="contact-message"
@@ -165,7 +180,7 @@ async function submit(): Promise<void> {
         name="message"
         rows="5"
         required
-        placeholder="Parlez-nous de votre projet…"
+        :placeholder="texts.message.placeholder"
         :class="inputClasses"
         :aria-invalid="errors.message ? 'true' : undefined"
         :aria-describedby="errors.message ? 'contact-message-error' : undefined"
@@ -194,7 +209,7 @@ async function submit(): Promise<void> {
 
     <div class="flex justify-end">
       <BaseButton type="submit" variant="primary" :loading="formStore.contactState.submitting">
-        Envoyer le message
+        {{ texts.submit }}
       </BaseButton>
     </div>
   </form>

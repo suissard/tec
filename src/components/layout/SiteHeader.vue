@@ -11,7 +11,7 @@ import BaseButton from '@/components/ui/BaseButton.vue';
 import { useFocusTrap } from '@/composables/useFocusTrap';
 import { routeNames } from '@/router';
 import { useAppStore } from '@/stores/app';
-import { content } from '@/utils/content';
+import { content, ui } from '@/utils/content';
 import {
   CONTACT_NAV,
   DESKTOP_CTA,
@@ -63,17 +63,17 @@ watch(
     <nav
       class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4 transition-[height] duration-300 ease-out-expo"
       :class="isScrolled ? 'md:h-16' : 'md:h-20'"
-      aria-label="Navigation principale"
+      :aria-label="ui.header.mainNav"
     >
       <!-- Logo -->
       <RouterLink
         :to="{ name: routeNames.Home }"
         class="flex items-center p-1 rounded-xl transition-transform hover:scale-105"
-        aria-label="Toulouse Esport Connect — Accueil"
+        :aria-label="ui.common.homeLink"
       >
         <img
           :src="publicUrl('/media/logo-clair.svg')"
-          alt="Toulouse Esport Connect"
+          :alt="ui.common.logoAlt"
           class="h-10 w-auto transition-[height] duration-300 ease-out-expo"
           :class="isScrolled ? 'md:h-10' : 'md:h-12'"
           width="160"
@@ -82,7 +82,7 @@ watch(
       </RouterLink>
 
       <!-- Navigation desktop -->
-      <ul class="hidden lg:flex items-center gap-8 mr-auto ml-12">
+      <ul class="hidden lg:flex items-center gap-5 xl:gap-8 mr-auto ml-6 xl:ml-12">
         <li v-for="item in PRIMARY_NAV" :key="item.label">
           <RouterLink :to="item.to" class="nav-link tec-nav-link">
             {{ item.label }}
@@ -91,7 +91,7 @@ watch(
       </ul>
 
       <!-- CTA desktop -->
-      <div class="hidden lg:flex items-center gap-10">
+      <div class="hidden lg:flex items-center gap-5 xl:gap-10">
         <RouterLink :to="CONTACT_NAV.to" class="nav-link tec-nav-link">
           {{ CONTACT_NAV.label }}
         </RouterLink>
@@ -106,7 +106,7 @@ watch(
         class="lg:hidden p-2 rounded-lg text-gray-300 hover:text-brand-red-light hover:bg-white/5 transition-colors"
         :aria-expanded="appStore.isMobileMenuOpen ? 'true' : 'false'"
         aria-controls="mobile-menu"
-        :aria-label="appStore.isMobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'"
+        :aria-label="appStore.isMobileMenuOpen ? ui.header.closeMenu : ui.header.openMenu"
         @click="toggleMobileMenu()"
       >
         <svg
@@ -149,14 +149,14 @@ watch(
         ref="mobileMenu"
         tabindex="-1"
         class="fixed inset-y-0 right-0 z-50 w-full md:max-w-xs bg-brand-card-bg shadow-xl border-l border-brand-card-border flex flex-col p-4 overflow-y-auto"
-        aria-label="Menu de navigation"
+        :aria-label="ui.header.mobileMenu"
       >
         <div class="flex items-center justify-between mb-6">
-          <span class="font-bebas text-2xl text-white">TEC</span>
+          <span class="font-bebas text-2xl text-white">{{ ui.common.menuTitle }}</span>
           <button
             type="button"
             class="p-2 rounded-lg text-gray-300 hover:text-brand-red-light hover:bg-white/5"
-            aria-label="Fermer le menu"
+            :aria-label="ui.header.closeMenu"
             @click="closeMobileMenu()"
           >
             <svg
@@ -173,7 +173,7 @@ watch(
           </button>
         </div>
 
-        <nav aria-label="Navigation mobile">
+        <nav :aria-label="ui.header.mobileNav">
           <ul class="space-y-1">
             <li v-for="item in MAIN_NAV" :key="`mobile-${item.label}`">
               <RouterLink

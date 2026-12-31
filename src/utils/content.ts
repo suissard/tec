@@ -8,7 +8,7 @@
  */
 import rawContent from '@/data/content.json';
 
-import type { SiteContent } from './contentSchema';
+import type { PluralText, SiteContent } from './contentSchema';
 
 /** Contenu complet (validé au build, simple typage à l'exécution). */
 export const content = rawContent as SiteContent;
@@ -18,6 +18,38 @@ export const pages = content.pages;
 
 /** Raccourci vers les textes du layout (bandeau, CTA, footer, cookies). */
 export const layout = content.layout;
+
+/** Raccourci vers les textes des composants (boutons, messages, accessibilité). */
+export const ui = content.ui;
+
+/** Raccourci vers les textes des formulaires (champs, options, erreurs). */
+export const forms = content.forms;
+
+/**
+ * Remplace les `{variables}` d'un texte du JSON.
+ *
+ * @param template Texte à trous (ex. `Logo de {name}`)
+ * @param values Valeurs par nom de variable
+ * @returns Texte complété — une variable sans valeur reste visible telle quelle
+ * @example format('Page {page}', { page: 2 }) // → 'Page 2'
+ */
+export function format(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in values ? String(values[name]) : match
+  );
+}
+
+/**
+ * Choisit le singulier ou le pluriel selon les règles de la langue du site.
+ *
+ * @param count Quantité (disponible dans le texte sous `{count}`)
+ * @param texts Formes `one` / `other` du JSON
+ * @returns Texte accordé et complété
+ */
+export function plural(count: number, texts: PluralText): string {
+  const rule = new Intl.PluralRules(content.site.locale).select(count);
+  return format(rule === 'one' ? texts.one : texts.other, { count });
+}
 
 /**
  * Découpe un titre en partie neutre + partie mise en avant (en rouge).

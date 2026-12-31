@@ -8,7 +8,7 @@ import { useCookieConsent } from '@/composables/useCookieConsent';
 import { useModal } from '@/composables/useModal';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import RichText from '@/components/ui/RichText.vue';
-import { layout } from '@/utils/content';
+import { layout, ui } from '@/utils/content';
 
 const texts = layout.cookieBanner;
 
@@ -16,7 +16,7 @@ const { status, accept, decline } = useCookieConsent();
 const { open } = useModal();
 
 function openPreferences(): void {
-  open(CookiePreferencesPanel, { title: 'Préférences cookies' });
+  open(CookiePreferencesPanel, { title: ui.cookies.title });
 }
 </script>
 
@@ -25,7 +25,7 @@ function openPreferences(): void {
     v-if="status === 'pending'"
     class="fixed bottom-0 left-0 right-0 z-50 glass-card border-t border-brand-card-border p-4 md:p-6 shadow-2xl"
     role="dialog"
-    aria-label="Consentement cookies"
+    :aria-label="ui.cookies.bannerLabel"
   >
     <div class="max-w-6xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div class="text-sm text-gray-300 leading-relaxed max-w-3xl">

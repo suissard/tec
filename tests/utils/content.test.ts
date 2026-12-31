@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import rawContent from '@/data/content.json';
 import { routeNames } from '@/router';
-import { parseRichText, splitHighlight } from '@/utils/content';
+import { format, forms, parseRichText, plural, splitHighlight, ui } from '@/utils/content';
 import { ROUTE_KEYS, validateContent } from '@/utils/contentSchema';
 
 describe('content.json', () => {
@@ -25,6 +25,33 @@ describe('content.json', () => {
 
   it('autorise exactement les routes déclarées dans le routeur', () => {
     expect([...ROUTE_KEYS].sort()).toEqual(Object.keys(routeNames).sort());
+  });
+});
+
+describe('textes à trous', () => {
+  it('remplace les variables', () => {
+    expect(format(ui.associations.logoAlt, { name: 'OSV' })).toBe('Logo de OSV');
+    expect(format('{count} / {max}', { count: 0, max: 5 })).toBe('0 / 5');
+  });
+
+  it('laisse visible une variable sans valeur', () => {
+    expect(format('Page {page}', {})).toBe('Page {page}');
+  });
+
+  it('accorde le singulier et le pluriel', () => {
+    expect(plural(0, ui.associations.resultsCount)).toBe('0 résultat');
+    expect(plural(1, ui.associations.resultsCount)).toBe('1 résultat');
+    expect(plural(3, ui.associations.resultsCount)).toBe('3 résultats');
+  });
+
+  it('refuse une traduction qui perd une variable', () => {
+    const broken = structuredClone(rawContent) as typeof rawContent;
+    broken.ui.pagination.page = 'Page';
+    expect(validateContent(broken)).toEqual(['ui.pagination.page : Variable {page} manquante']);
+  });
+
+  it('expose les textes des formulaires', () => {
+    expect(forms.fields.firstName.label).toBe('Prénom');
   });
 });
 

@@ -25,7 +25,6 @@ describe('navigation', () => {
 
   it("n'expose plus de raccourci vers les actualités", () => {
     expect(MAIN_NAV.map((item) => item.label)).not.toContain('Actualités');
-    expect(MAIN_NAV.map(routeNameOf)).not.toContain(routeNames.News);
   });
 
   it('résout chaque lien en route nommée valide', () => {

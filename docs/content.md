@@ -1,6 +1,6 @@
 # ✏️ Modifier les textes du site
 
-Tous les textes des pages sont regroupés dans **un seul fichier** :
+Tous les textes du site (pages, boutons, formulaires, messages) sont regroupés dans **un seul fichier** :
 [`src/data/content.json`](../src/data/content.json).
 
 Le fichier est intégré au site **au moment du build** : une modification est en
@@ -17,9 +17,11 @@ ligne au prochain déploiement (push sur `main` → workflow *Deploy*). En local
 
 | Clé | Contenu |
 |---|---|
-| `site` | Nom, description par défaut (SEO), réseaux sociaux |
+| `site` | Langue (`locale`), nom, titre et description par défaut (SEO), réseaux sociaux |
 | `navigation` | Menu de l'en-tête (desktop et mobile), bouton Discord |
 | `layout` | Bandeau des chiffres clés, appel à l'adhésion, pied de page, bannière cookies |
+| `ui` | Textes des composants : boutons, statuts, notifications, libellés d'accessibilité |
+| `forms` | Formulaires : champs, aides, listes d'options, messages d'erreur (`forms.validation`) |
 | `pages.<page>` | Textes de chaque page : `home`, `about`, `events`, `news`, `associations`, `contact`, `legal`, `volunteer`, `adhesion`, `notFound` |
 
 Chaque page possède un bloc `meta` : `title` (titre de l'onglet, suivi de
@@ -34,11 +36,14 @@ Chaque page possède un bloc `meta` : `title` (titre de l'onglet, suivi de
 - **Lien** : syntaxe Markdown `[texte du lien](cible)` :
   - page du site : `[nos mentions légales](/mentions-legales)` ;
   - ancre de la page courante : `[Cookies](#cookies)` ;
-  - email : `[contact@tec-asso.fr](mailto:contact@tec-asso.fr)` ;
+  - email : `[contact@toulouse-esport-connect.fr](mailto:contact@toulouse-esport-connect.fr)` ;
   - site externe (nouvel onglet) : `[Discord](https://discord.gg/…)`.
+- **Texte à trous** : `{name}`, `{count}`… sont remplacés à l'affichage. On peut les
+  déplacer dans la phrase, jamais les supprimer ni les traduire.
+- **Singulier / pluriel** : `{ "one": "{count} résultat", "other": "{count} résultats" }`.
 - Le HTML n'est **pas** interprété (il s'affiche tel quel).
 - **Boutons et liens de menu** : `{ "label": "…", "route": "Events" }`. Valeurs
-  de `route` possibles : `Home`, `About`, `Events`, `News`, `Associations`,
+  de `route` possibles : `Home`, `About`, `Services`, `Events`, `Associations`,
   `Contact`, `Legal`, `Volunteer`, `Adhesion`. Ancre facultative :
   `"hash": "rgpd"`.
 - Les listes (FAQ, jalons, membres du bureau, partenaires, sections des mentions
@@ -63,6 +68,31 @@ avant de pousser : `npm run build` (ou `npm run test:unit`).
 
 ## Hors du fichier
 
-Restent dans le code : les libellés des champs de formulaire et leurs messages de
-validation (liés aux règles Zod de `src/utils/validation.ts`), les messages
-techniques (notifications d'erreur) et les libellés d'accessibilité.
+- Associations, événements et actualités : `associations.json`, `evenements.json`,
+  `news.json`.
+- Les messages techniques destinés aux développeurs (`src/services/api.ts`).
+
+## Ajouter une langue
+
+Le site est aujourd'hui en français uniquement. La structure est prête :
+
+1. copier `content.json` (ex. `content.en.json`), traduire les textes et passer
+   `site.locale` à `en-GB` (dates, nombres, tris et pluriels suivent) ;
+2. ne pas traduire les clés, les `route`, `id`, `icon` ni les `{variables}` ;
+3. reste à développer : le choix de la langue dans `src/utils/content.ts`, un
+   sélecteur dans l'en-tête, et la traduction des trois fichiers de données.
+
+Les options `interests` du formulaire bénévole sont enregistrées
+avec leur libellé : prévoir des identifiants stables avant d'ouvrir une 2ᵉ langue.
+
+## Dans le code
+
+```ts
+import { format, forms, plural, ui } from '@/utils/content';
+
+ui.common.close; // 'Fermer'
+format(ui.pagination.page, { page: 2 }); // 'Page 2'
+plural(3, ui.associations.resultsCount); // '3 résultats'
+```
+
+Une nouvelle clé se déclare dans `content.json` **et** dans `contentSchema.ts`.

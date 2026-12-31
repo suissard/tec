@@ -5,7 +5,10 @@
  */
 import { computed } from 'vue';
 
+import { useDataStore } from '@/stores/data';
+import { content, format, ui } from '@/utils/content';
 import { resolveEventStatus } from '@/utils/helpers';
+import { publicUrl } from '@/utils/paths';
 import type { EventItem, EventStatus } from '@/types';
 
 interface Props {
@@ -13,49 +16,62 @@ interface Props {
   event: EventItem;
 }
 
+const dataStore = useDataStore();
 const props = defineProps<Props>();
 const emit = defineEmits<{ open: [] }>();
 
-const MONTHS = ['JAN', 'FÉV', 'MAR', 'AVR', 'MAI', 'JUIN', 'JUIL', 'AOÛT', 'SEPT', 'OCT', 'NOV', 'DÉC'];
+/** Logo de l'organisateur, utilisé quand l'événement n'a pas d'image. */
+const organizerLogo = computed(() =>
+  props.event.image ? undefined : dataStore.getOrganizerLogo(props.event)
+);
 
 const status = computed<EventStatus>(() => resolveEventStatus(props.event));
-const STATUS_LABEL: Partial<Record<EventStatus, string>> = {
-  full: 'Complet',
-  cancelled: 'Annulé',
-  past: 'Terminé',
-};
+/** Badge de statut (aucun pour un événement ouvert). */
+const statusLabel = computed(() =>
+  status.value === 'open' ? '' : ui.events.status[status.value]
+);
 
 const day = computed(() => props.event.date.slice(8, 10));
-const month = computed(() => MONTHS[Number(props.event.date.slice(5, 7)) - 1] ?? '');
+const month = computed(() => ui.events.months[Number(props.event.date.slice(5, 7)) - 1] ?? '');
 const longDate = computed(() =>
-  new Date(props.event.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+  new Date(props.event.date).toLocaleDateString(content.site.locale, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+);
+/** Lieu affiché : rien si l'adresse est inconnue ou réduite à la ville. */
+const address = computed(() =>
+  props.event.location === ui.events.defaultCity ? undefined : props.event.location
 );
 </script>
 
 <template>
-  <article class="event-card tec-card" :class="{ 'opacity-70': status === 'cancelled' || status === 'past' }">
-    <div class="event-card__media">
-      <img v-if="event.image" :src="event.image" alt="" class="h-full w-full object-cover" loading="lazy" />
+  <article class="event-card tec-card flex h-full flex-col" :class="{ 'opacity-70': status === 'cancelled' || status === 'past' }">
+    <div class="event-card__media" :class="{ 'event-card__media--light': organizerLogo && !organizerLogo.onDark }">
+      <img v-if="event.image" :src="publicUrl(event.image)" alt="" class="h-full w-full object-cover" loading="lazy" />
+      <img v-else-if="organizerLogo" :src="publicUrl(organizerLogo.src)" alt="" class="h-full w-full object-contain p-3" loading="lazy" />
       <div class="event-card__date" aria-hidden="true">
         <span class="text-2xl leading-none">{{ day }}</span>
         <span class="text-xs">{{ month }}</span>
       </div>
-      <span v-if="STATUS_LABEL[status]" class="event-card__status">{{ STATUS_LABEL[status] }}</span>
+      <span v-if="statusLabel" class="event-card__status">{{ statusLabel }}</span>
     </div>
-    <div class="p-4">
-      <h3 class="font-bebas text-2xl text-[#141414] truncate" :title="event.title">{{ event.title }}</h3>
-      <div class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-[#333]">
+    <div class="flex flex-1 flex-col items-start p-4">
+      <h3 class="font-bebas text-2xl text-[#141414] w-full truncate" :title="event.title">{{ event.title }}</h3>
+      <div class="mt-2 mb-4 flex flex-col gap-y-1 text-xs text-[#333]">
         <span class="inline-flex items-center gap-1.5">
           <svg class="h-4 w-4 text-brand-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
           <time :datetime="event.date">{{ longDate }}</time>
+          <span v-if="event.time">· {{ event.time }}</span>
         </span>
-        <span class="inline-flex items-center gap-1.5">
-          <svg class="h-4 w-4 text-brand-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg>
-          {{ event.location ?? 'Toulouse' }}
+        <span v-if="address" class="inline-flex items-center gap-1.5">
+          <svg class="h-4 w-4 shrink-0 text-brand-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg>
+          {{ address }}
         </span>
       </div>
-      <button type="button" class="btn-red btn-sm mt-4" :aria-label="`Voir l'événement ${event.title}`" @click="emit('open')">
-        Voir l’événement
+      <button type="button" class="btn-red btn-sm mt-auto" :aria-label="format(ui.events.viewOf, { title: event.title })" @click="emit('open')">
+        {{ ui.events.view }}
       </button>
     </div>
   </article>
@@ -66,6 +82,9 @@ const longDate = computed(() =>
   position: relative;
   height: 130px;
   background: linear-gradient(135deg, #1b2236, #0e1322);
+}
+.event-card__media--light {
+  background: linear-gradient(135deg, #ffffff, #dcdcdc);
 }
 .event-card__date {
   position: absolute;

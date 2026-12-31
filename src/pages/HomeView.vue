@@ -14,7 +14,7 @@ import { useModal } from '@/composables/useModal';
 import { useAppStore } from '@/stores/app';
 import { useDataStore } from '@/stores/data';
 import type { Association, EventItem } from '@/types';
-import { pages, splitHighlight } from '@/utils/content';
+import { format, pages, splitHighlight, ui } from '@/utils/content';
 import { toLink } from '@/utils/navigation';
 import { publicUrl } from '@/utils/paths';
 
@@ -36,7 +36,8 @@ const HERO_IMAGE = publicUrl('/media/hero-esport.jpg');
 
 /* ------------------------------------------------------------- données */
 const upcomingEvents = computed<EventItem[]>(() => dataStore.getUpcomingEvents(3));
-const associations = computed<Association[]>(() => dataStore.associations.slice(0, 7));
+/** Accueil : les 6 premières associations du JSON (les autres sont dans l'annuaire). */
+const associations = computed<Association[]>(() => dataStore.associations.slice(0, 6));
 
 
 
@@ -53,9 +54,9 @@ onMounted(async () => {
   appStore.setLoading(true);
   try {
     await dataStore.loadAll();
-    if (dataStore.error) appStore.showToast('Erreur chargement données', 'error');
+    if (dataStore.error) appStore.showToast(ui.common.loadError, 'error');
   } catch {
-    appStore.showToast('Erreur chargement données', 'error');
+    appStore.showToast(ui.common.loadError, 'error');
   } finally {
     appStore.setLoading(false);
   }
@@ -124,7 +125,7 @@ onMounted(async () => {
 
         <ul class="mt-10 flex flex-wrap items-center justify-center gap-8 md:gap-12">
           <li v-for="(association, index) in associations" :key="association.id" v-reveal="index">
-            <button type="button" class="assoc-logo" :aria-label="`Découvrir ${association.name}`" @click="openAssociationDetail(association)">
+            <button type="button" class="assoc-logo" :aria-label="format(ui.home.discoverAssociation, { name: association.name })" @click="openAssociationDetail(association)">
               <img :src="publicUrl(association.logo)" :alt="association.name" loading="lazy" />
             </button>
           </li>
