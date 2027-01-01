@@ -33,7 +33,7 @@
 
   "layout": {
     "statsBand": [
-      { "icon": "users", "value": 10, "useAssociationCount": true, "label": ["Associations", "membres"] },
+      { "icon": "users", "value": 10, "useAssociationCount": true, "label": ["Associations", "locales"] },
       { "icon": "calendar", "value": 30, "label": ["Événements", "par an"] },
       { "icon": "gamepad", "value": 200, "label": ["Joueurs", "touchés"] }
     ],
@@ -176,7 +176,7 @@
       "filterByGame": "Filtrer par jeu",
       "filterByCity": "Filtrer par ville",
       "resultsCount": { "one": "{count} résultat", "other": "{count} résultats" },
-      "resultsTitle": "Résultats de l'annuaire",
+      "memberBadge": "Membre de TEC",
       "pagination": "Pagination des associations"
     },
     "events": {
@@ -702,7 +702,7 @@
       },
       "hero": {
         "title": "Les associations esport de Toulouse et d’Occitanie",
-        "subtitle": "Retrouvez toutes les associations affiliées au collectif Toulouse Esport Connect : esport, versus fighting et rétrogaming."
+        "subtitle": "Les associations membres de Toulouse Esport Connect, et celles qui font aussi vivre l’esport local."
       },
       "filters": {
         "searchLabel": "Rechercher une association",
@@ -711,6 +711,10 @@
         "gamesEmpty": "Aucun jeu renseigné pour l'instant.",
         "citiesTitle": "Villes",
         "reset": "Réinitialiser"
+      },
+      "groups": {
+        "members": "Membres de Toulouse Esport Connect",
+        "others": "Autres associations esport"
       },
       "empty": {
         "title": "Aucune association trouvée",

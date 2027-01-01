@@ -78,6 +78,12 @@ function onLogoError(event: Event): void {
         <p class="mt-1 text-xs uppercase tracking-wider text-brand-red-light">
           {{ capitalize(association.category) }}
         </p>
+        <p
+          v-if="association.member"
+          class="mt-2 inline-block rounded-sm bg-brand-red px-2 py-0.5 font-rajdhani text-xs font-bold uppercase tracking-wider text-white"
+        >
+          {{ ui.associations.memberBadge }}
+        </p>
         <p v-if="association.city" class="mt-1 text-sm text-gray-400">📍 {{ association.city }}</p>
       </div>
     </div>

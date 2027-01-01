@@ -1,9 +1,10 @@
 [
   {
     "id": "osv-esport",
+    "member": true,
     "name": "OSV Esport",
     "category": "esport",
-    "titlePlace": "à Toulouse",
+    "titlePlace": "à Blagnac",
     "description": "Premier club esport toulousain créé en 2015. Trois axes : performance esport, encadrement des jeunes et accompagnement des entreprises.",
     "email": "contact@esport.oserv.fr",
     "logo": "/media/oserv-transparent.png",
@@ -23,6 +24,7 @@
   },
   {
     "id": "voxel",
+    "member": true,
     "name": "Voxel",
     "category": "événementiel",
     "titlePlace": "à Toulouse",
@@ -39,6 +41,7 @@
   },
   {
     "id": "dragons-esport",
+    "member": true,
     "name": "Dragons Esport",
     "category": "esport",
     "description": "Club comptant plusieurs équipes Overwatch de niveaux différents. Organisateur d'événements en ligne et physiques (« LAN Dragon »).",
@@ -83,7 +86,7 @@
     "id": "hope-guardians",
     "name": "Hope Guardians",
     "category": "esport",
-    "titlePlace": "à Sainte-Foy-d'Aigrefeuille",
+    "titlePlace": "près de Toulouse",
     "description": "Association créée en 2019 à Sainte-Foy-d'Aigrefeuille, près de Toulouse. Elle monte et encadre des équipes, et fait progresser ses joueurs quel que soit leur niveau.",
     "logo": "/media/hope-guardians.webp",
     "games": "Overwatch, Rocket League, League of Legends"
