@@ -76,6 +76,7 @@
   },
   {
     "id": "save-esport",
+    "member": true,
     "name": "Save Esport",
     "category": "événementiel",
     "titlePlace": "de l’ouest toulousain",
@@ -84,6 +85,7 @@
   },
   {
     "id": "hope-guardians",
+    "member": true,
     "name": "Hope Guardians",
     "category": "esport",
     "titlePlace": "près de Toulouse",
