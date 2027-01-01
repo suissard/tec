@@ -13,6 +13,7 @@ async function importFreshConsent(): Promise<CookieConsentController> {
 describe('useCookieConsent', () => {
   beforeEach(() => {
     localStorage.clear();
+    document.head.innerHTML = '';
   });
 
   it('status par défaut pending', async () => {
