@@ -92,8 +92,8 @@ Dans le contenu : `const { close } = useModal();` puis `close()` sur le bouton
 **Pattern** : singleton (statut persisté via `useLocalStorage`)
 
 Consentement RGPD : la bannière s'affiche tant que `status === 'pending'`, le SDK
-PostHog n'est injecté **qu'après** `accept()` (et seulement si
-`VITE_POSTHOG_KEY` est défini — sinon no-op).
+Les statistiques (`utils/stats`) ne démarrent **qu'après** `accept()` (et seulement si
+`site.statsCode` est renseigné dans `content.json`).
 
 ### Signature
 
@@ -108,9 +108,9 @@ function useCookieConsent(): CookieConsentController
 | `status` | `Ref<CookieConsentStatus>` | `'granted' \| 'denied' \| 'pending'` |
 | `needsConsent` | `ComputedRef<boolean>` | `status === 'pending'` → bannière visible |
 | `hasAccepted` | `ComputedRef<boolean>` | `status === 'granted'` → trackers autorisés |
-| `accept()` | `() => void` | Persiste `'granted'` + injecte PostHog |
+| `accept()` | `() => void` | Persiste `'granted'` + démarre les statistiques |
 | `decline()` | `() => void` | Persiste `'denied'` |
-| `init()` | `() => void` | À appeler au montage : injecte PostHog si déjà accordé |
+| `init()` | `() => void` | À appeler au montage : démarre les statistiques si déjà accordé |
 
 Clé de stockage : `tec_cookie_consent` (`COOKIE_CONSENT_STORAGE_KEY`).
 

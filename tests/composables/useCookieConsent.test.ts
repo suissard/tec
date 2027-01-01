@@ -13,6 +13,7 @@ async function importFreshConsent(): Promise<CookieConsentController> {
 describe('useCookieConsent', () => {
   beforeEach(() => {
     localStorage.clear();
+    document.head.innerHTML = '';
   });
 
   it('status par défaut pending', async () => {
@@ -29,8 +30,6 @@ describe('useCookieConsent', () => {
     expect(needsConsent.value).toBe(false);
     expect(hasAccepted.value).toBe(true);
     expect(localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)).toBe(JSON.stringify('granted'));
-    // Sans VITE_POSTHOG_KEY, l’injection est un no-op (aucun script posé).
-    expect(document.getElementById('posthog-script')).toBeNull();
   });
 
   it('decline() passe à denied et persiste', async () => {
@@ -52,6 +51,6 @@ describe('useCookieConsent', () => {
   it('init() sans consentement accordé n’injecte rien', async () => {
     const { init } = await importFreshConsent();
     expect(() => init()).not.toThrow();
-    expect(document.getElementById('posthog-script')).toBeNull();
+    expect(document.getElementById('goatcounter-script')).toBeNull();
   });
 });

@@ -187,7 +187,7 @@ watch(
         </nav>
 
         <div class="mt-6 pt-4 border-t border-brand-card-border flex flex-col gap-2">
-          <BaseButton v-if="DISCORD_URL" variant="discord" size="sm" class="w-full" :href="DISCORD_URL">
+          <BaseButton v-if="DISCORD_URL" data-stat="clic/tec/discord" variant="discord" size="sm" class="w-full" :href="DISCORD_URL">
             {{ content.navigation.discordLabel }}
           </BaseButton>
           <BaseButton

@@ -45,7 +45,7 @@ const socials = computed(() => {
   const links: AssociationSocial[] = discord
     ? [{ network: 'discord', url: discord }, ...others]
     : others;
-  return links.map(({ network, url }) => ({ ...SOCIAL_NETWORKS[network], url }));
+  return links.map(({ network, url }) => ({ ...SOCIAL_NETWORKS[network], network, url }));
 });
 
 /** Au moins un lien à afficher (sinon la section est masquée). */
@@ -108,7 +108,8 @@ function onLogoError(event: Event): void {
           <a
             :href="websiteUrl"
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener"
+            :data-stat="`clic/association/${association.id}/site`"
             class="flex items-center gap-3 rounded-xl border border-brand-card-border bg-white/[0.03] px-4 py-3 text-sm text-gray-200 hover:border-brand-red/60 hover:text-white transition-colors"
             :aria-label="format(ui.associations.websiteOf, { name: association.name })"
           >
@@ -119,6 +120,7 @@ function onLogoError(event: Event): void {
         <li v-if="association.email">
           <a
             :href="`mailto:${association.email}`"
+            :data-stat="`clic/association/${association.id}/email`"
             class="break-all flex items-center gap-3 rounded-xl border border-brand-card-border bg-white/[0.03] px-4 py-3 text-sm text-gray-200 hover:border-brand-red/60 hover:text-white transition-colors"
             :aria-label="format(ui.associations.emailTo, { name: association.name })"
           >
@@ -132,6 +134,7 @@ function onLogoError(event: Event): void {
         <li v-for="social in socials" :key="social.url">
           <a
             :href="social.url"
+            :data-stat="`clic/association/${association.id}/${social.network}`"
             target="_blank"
             rel="noopener noreferrer"
             class="flex h-12 w-12 items-center justify-center rounded-full border border-brand-card-border bg-white/[0.03] text-gray-200 hover:border-brand-red hover:bg-brand-red hover:text-white transition-colors"

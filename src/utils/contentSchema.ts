@@ -90,6 +90,7 @@ const homePage = z.strictObject({
     primaryButton: link,
     secondaryButton: link,
   }),
+  news: z.strictObject({ title: text, highlight: text, leadLabel: text, previousLabel: text }),
   events: z.strictObject({ title: text, highlight: text.optional(), empty: text, button: link }),
   associations: z.strictObject({ title: text, highlight: text.optional(), button: link }),
 });
@@ -176,28 +177,6 @@ const eventsPage = z.strictObject({
   }),
 });
 
-const newsPage = z.strictObject({
-  meta,
-  hero,
-  empty: z.strictObject({ title: text, text, reset: text }),
-  sidebar: z.strictObject({
-    categoriesTitle: text,
-    authorsTitle: text,
-    authorLabel: text,
-    allAuthors: text,
-    archivesTitle: text,
-    archivesEmpty: text,
-  }),
-  newsletter: z.strictObject({
-    title: text,
-    text,
-    emailLabel: text,
-    emailPlaceholder: text,
-    button: text,
-    success: text,
-    invalidEmail: text,
-  }),
-});
 
 const associationsPage = z.strictObject({
   meta,
@@ -450,28 +429,8 @@ const uiTexts = z.strictObject({
     pagination: text,
   }),
   news: z.strictObject({
-    imageAlt: template('title'),
-    read: template('title'),
-    author: text,
-    readTime: template('minutes'),
     readMore: text,
-    readMoreArrow: text,
     readMoreOf: template('title'),
-    contentLabel: text,
-    shareLabel: text,
-    share: text,
-    shareX: text,
-    shareFacebook: text,
-    shareLinkedin: text,
-    shareOn: template('title', 'network'),
-    copyLink: text,
-    copyLinkOf: template('title'),
-    linkCopied: text,
-    copyFailed: text,
-    allTitle: text,
-    pagination: text,
-    sidebarLabel: text,
-    filterByCategory: text,
   }),
 });
 
@@ -605,6 +564,8 @@ export const contentSchema = z.strictObject({
     name: text,
     /** Titre de l'onglet avant le chargement de l'application */
     homeDocumentTitle: text,
+    /** Code du compte GoatCounter (`<code>.goatcounter.com`) ; vide = aucune statistique */
+    statsCode: z.string().regex(/^[a-z0-9-]*$/, 'Code GoatCounter seul, sans adresse'),
     defaultDescription: text,
     socials: z.array(
       z.strictObject({
@@ -669,7 +630,6 @@ export const contentSchema = z.strictObject({
     about: aboutPage,
     services: servicesPage,
     events: eventsPage,
-    news: newsPage,
     associations: associationsPage,
     contact: contactPage,
     legal: legalPage,
@@ -689,6 +649,19 @@ export type PluralText = z.infer<typeof pluralText>;
 /** Lien interne tel que déclaré dans le JSON. */
 export type ContentLink = z.infer<typeof link>;
 
+/** Actualités de l'accueil (`src/data/news.json`). */
+const newsSchema = z.array(
+  z.strictObject({
+    id: z.string().regex(/^[a-z0-9-]+$/, 'Identifiant en minuscules, sans espace ni accent'),
+    title: text,
+    date: z.iso.date('Date attendue au format AAAA-MM-JJ'),
+    image: z.string().startsWith('/media/', 'Image attendue dans /media/'),
+    imageAlt: text,
+    excerpt: text.max(200, 'Résumé trop long (200 caractères maximum)'),
+    content: z.array(text).min(1),
+  })
+);
+
 /** Messages d'erreur Zod en français (sans modifier la config globale de Zod). */
 const frenchErrors = z.locales.fr().localeError;
 
@@ -700,6 +673,17 @@ const frenchErrors = z.locales.fr().localeError;
  */
 export function validateContent(data: unknown): string[] {
   const result = contentSchema.safeParse(data, { error: frenchErrors });
+  return result.success ? [] : formatContentErrors(result.error);
+}
+
+/**
+ * Valide `src/data/news.json`.
+ *
+ * @param data Actualités à vérifier
+ * @returns Liste des erreurs lisibles — vide si tout est valide
+ */
+export function validateNews(data: unknown): string[] {
+  const result = newsSchema.safeParse(data, { error: frenchErrors });
   return result.success ? [] : formatContentErrors(result.error);
 }
 

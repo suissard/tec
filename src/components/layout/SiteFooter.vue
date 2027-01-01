@@ -52,7 +52,7 @@ const legalLinks = footer.legalLinks.map(toLink);
         <p class="footer-title">{{ footer.socialsTitle }}</p>
         <ul class="flex flex-wrap gap-2">
           <li v-for="social in socialLinks" :key="social.url">
-            <a :href="social.url" target="_blank" rel="noopener noreferrer" :aria-label="social.label" class="social">
+            <a :href="social.url" :data-stat="`clic/tec/${social.icon}`" target="_blank" rel="noopener noreferrer" :aria-label="social.label" class="social">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path :d="SOCIAL_NETWORKS[social.icon].path" /></svg>
             </a>
           </li>
@@ -62,7 +62,7 @@ const legalLinks = footer.legalLinks.map(toLink);
       <!-- Contact -->
       <div class="md:pl-8">
         <p class="footer-title">{{ footer.contactTitle }}</p>
-        <a :href="`mailto:${footer.email}`" class="block text-xs text-white/85 hover:text-brand-red-light break-all">
+        <a :href="`mailto:${footer.email}`" data-stat="clic/tec/email" class="block text-xs text-white/85 hover:text-brand-red-light break-all">
           {{ footer.email }}
         </a>
         <p class="mt-3 font-semibold">{{ footer.location }}</p>

@@ -138,7 +138,8 @@ onMounted(async () => {
               :is="partner.href ? 'a' : 'div'"
               :href="partner.href"
               :target="partner.href ? '_blank' : undefined"
-              :rel="partner.href ? 'noopener noreferrer' : undefined"
+              :rel="partner.href ? 'noopener' : undefined"
+              :data-stat="`clic/partenaire/${partner.alt.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`"
               class="glass-card flex h-full flex-col items-center justify-center gap-4 rounded-2xl p-6"
             >
               <img

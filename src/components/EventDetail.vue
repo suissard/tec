@@ -185,7 +185,8 @@ function onImageError(event: Event): void {
         v-if="canRegister"
         :href="registrationUrl"
         target="_blank"
-        rel="noopener noreferrer"
+        rel="noopener"
+        :data-stat="`clic/evenement/${event.id}`"
         class="inline-flex items-center justify-center rounded-xl bg-brand-red px-6 py-2.5 text-sm font-rajdhani font-bold uppercase tracking-wider text-white glow-red-sm hover:bg-brand-red-hover transition-colors focus-visible:outline-none"
         :aria-label="format(ui.events.registerTo, { title: event.title })"
       >

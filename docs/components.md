@@ -247,7 +247,7 @@ Instagram, X), mentions légales, crédit. **Props/slots/emits** : aucun.
 |---|---|---|---|
 | `AssociationCard` | `association: Association` | `open: []` | Découpe la CSV `games` en tags, repli placeholder logo |
 | `EventCard` | `event: EventItem` | `open: []` | Badge date, statut (`resolveEventStatus`), localisation |
-| `NewsCard` | `news: NewsItem` | `open: []` | `variant: 'featured' \| 'default' \| 'compact'` (défaut `'default'`) |
+| `HomeNews` | — | — | Espace actualités de l'accueil : la dernière « à la une », les deux précédentes dans une colonne |
 
 ### Modales de détail
 
@@ -257,7 +257,7 @@ Rendues via `useModal().open(X, { … })` dans `ModalHost`.
 |---|---|---|
 | `AssociationDetailModal` | `association: Association` | `title?`, `size?` (défaut `'xl'`) |
 | `EventDetailModal` | `event: EventItem` | `title?`, `size?` |
-| `NewsDetailModal` | `news: NewsItem` | `title?`, `size?` |
+| `NewsDetail` | `news: NewsItem` | — |
 
 Chacun expose `close()` (via `useModal`) sur son bouton de fermeture.
 
@@ -339,12 +339,12 @@ toasts de succès/erreur (`appStore`), erreurs en `role="alert"`, confirmation e
 10 vues dans `src/pages/`, une par route + `NotFoundView`
 (voir la table des routes dans [`ARCHITECTURE.md`](../ARCHITECTURE.md#4-routage-vue-router-4)) :
 
-`HomeView` · `AssociationsView` · `EventsView` · `NewsView` · `AboutView` ·
+`HomeView` · `AssociationsView` · `EventsView` · `AboutView` ·
 `ContactView` · `LegalView` · `VolunteerView` · `AdhesionView` · `NotFoundView`
 
 Responsabilités typiques : charger `dataStore.loadAll()`, filtrer/paginer localement,
 synchroniser les filtres avec l'URL (débouncés), ouvrir les fiches en modale,
-injecter le JSON-LD (`NewsView`), orchestrer les formulaires (`VolunteerView`,
+orchestrer les formulaires (`VolunteerView`,
 `AdhesionView`, `ContactView`).
 
 ---

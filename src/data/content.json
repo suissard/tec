@@ -1,5 +1,6 @@
 {
   "site": {
+    "statsCode": "toulouseesportconnect",
     "locale": "fr-FR",
     "name": "Toulouse Esport Connect",
     "homeDocumentTitle": "Esport à Toulouse : le réseau des associations | Toulouse Esport Connect",
@@ -105,9 +106,9 @@
       "technicalTitle": "Cookies techniques",
       "technicalText": "Mémorisation de vos préférences de navigation (obligatoire).",
       "required": "Requis",
-      "analyticsTitle": "Mesure d'audience (PostHog)",
-      "analyticsText": "Statistiques anonymes pour améliorer le site. Aucune revente de données.",
-      "details": "Consultez le détail dans nos [mentions légales](/mentions-legales#cookies).",
+      "analyticsTitle": "Mesure d'audience (GoatCounter)",
+      "analyticsText": "Pages vues et clics sur les liens vers les associations, sans cookie ni profil. Aucune revente de données.",
+      "details": "Consultez le détail dans notre [politique de confidentialité](/confidentialite/#cookies).",
       "acceptAll": "Tout accepter",
       "declineAll": "Tout refuser",
       "save": "Enregistrer",
@@ -215,28 +216,8 @@
       "pagination": "Pagination des événements"
     },
     "news": {
-      "imageAlt": "Illustration : {title}",
-      "read": "Lire l’actualité : {title}",
-      "author": "Auteur :",
-      "readTime": "{minutes} min de lecture",
       "readMore": "Lire la suite",
-      "readMoreArrow": "Lire la suite →",
-      "readMoreOf": "Lire la suite de : {title}",
-      "contentLabel": "Contenu de l’article",
-      "shareLabel": "Partager cet article",
-      "share": "Partager",
-      "shareX": "𝕏 Twitter",
-      "shareFacebook": "Facebook",
-      "shareLinkedin": "LinkedIn",
-      "shareOn": "Partager « {title} » sur {network} (nouvel onglet)",
-      "copyLink": "Copier le lien",
-      "copyLinkOf": "Copier le lien de l’article « {title} »",
-      "linkCopied": "Lien copié dans le presse-papier !",
-      "copyFailed": "Impossible de copier le lien (presse-papier indisponible).",
-      "allTitle": "Toutes les actualités",
-      "pagination": "Pagination des actualités",
-      "sidebarLabel": "Filtres et archives",
-      "filterByCategory": "Filtrer par catégorie"
+      "readMoreOf": "Lire la suite : {title}"
     }
   },
 
@@ -424,6 +405,12 @@
         "subtitle": "Le réseau des associations\net événements gaming en Occitanie",
         "primaryButton": { "label": "Voir les événements", "route": "Events" },
         "secondaryButton": { "label": "Rejoindre le T.E.C", "route": "Adhesion" }
+      },
+      "news": {
+        "title": "Actualités de l’association",
+        "highlight": "l’association",
+        "leadLabel": "À la une",
+        "previousLabel": "Précédemment"
       },
       "events": {
         "title": "Prochains événements",
@@ -662,38 +649,6 @@
       }
     },
 
-    "news": {
-      "meta": {
-        "title": "Actualités",
-        "description": "Les dernières actualités de Toulouse Esport Connect et de ses associations membres."
-      },
-      "hero": {
-        "title": "Actualités",
-        "subtitle": "Les dernières nouvelles de Toulouse Esport Connect et de ses associations membres."
-      },
-      "empty": {
-        "title": "Aucune actualité trouvée",
-        "text": "Aucun article ne correspond à vos filtres. Essayez une autre catégorie ou un autre auteur.",
-        "reset": "Réinitialiser les filtres"
-      },
-      "sidebar": {
-        "categoriesTitle": "Catégories",
-        "authorsTitle": "Auteurs",
-        "authorLabel": "Auteur",
-        "allAuthors": "Tous les auteurs",
-        "archivesTitle": "Archives",
-        "archivesEmpty": "Aucune archive disponible."
-      },
-      "newsletter": {
-        "title": "Newsletter",
-        "text": "Une fois par mois, l'essentiel du réseau dans votre boîte mail.",
-        "emailLabel": "Adresse email",
-        "emailPlaceholder": "vous@exemple.fr",
-        "button": "Je m'inscris",
-        "success": "Inscription enregistrée — à bientôt dans votre boîte mail !",
-        "invalidEmail": "Merci de saisir une adresse email valide."
-      }
-    },
 
     "associations": {
       "meta": {
@@ -839,7 +794,7 @@
             },
             {
               "title": "Nos prestataires",
-              "text": "Google (formulaires de contact et de bénévolat, messagerie et tableau de suivi), Yapla (adhésions et paiements), GitHub (hébergement du site) et PostHog (mesure d’audience, seulement si vous l’acceptez). Certains peuvent traiter des données en dehors de l’Union européenne, dans le cadre des garanties prévues par le RGPD. Consultez les [règles de confidentialité de Google](https://policies.google.com/privacy?hl=fr)."
+              "text": "Google (formulaires de contact et de bénévolat, messagerie et tableau de suivi), Yapla (adhésions et paiements), GitHub (hébergement du site) et GoatCounter (mesure d’audience, seulement si vous l’acceptez). Certains peuvent traiter des données en dehors de l’Union européenne, dans le cadre des garanties prévues par le RGPD. Consultez les [règles de confidentialité de Google](https://policies.google.com/privacy?hl=fr)."
             },
             {
               "title": "Vos droits",
@@ -880,12 +835,11 @@
         "caption": "Cookies déposés par le site TEC",
         "columns": { "name": "Nom", "purpose": "Finalité", "duration": "Durée", "type": "Type" },
         "rows": [
-          { "name": "posthog", "purpose": "Mesure d’audience anonymisée (statistiques de navigation)", "duration": "13 mois", "type": "Tiers" },
           { "name": "tec_cookie_consent", "purpose": "Mémorisation de votre choix de consentement", "duration": "1 an", "type": "Nécessaire" },
           { "name": "tec_volunteer_draft", "purpose": "Brouillon du formulaire de candidature bénévole", "duration": "Jusqu’à l’envoi", "type": "Fonctionnel" }
         ],
         "manageButton": "Gérer mes préférences",
-        "note": "Les cookies nécessaires ne peuvent pas être désactivés."
+        "note": "Les cookies nécessaires ne peuvent pas être désactivés. Si vous l’acceptez, GoatCounter compte les pages vues et les clics sur les liens sortants (réseaux sociaux, sites des associations, partenaires), sans déposer de cookie."
       }
     },
 
