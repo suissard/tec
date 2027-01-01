@@ -1,12 +1,13 @@
 <script setup lang="ts">
 /**
  * Page Accueil — maquette « Fédérer l'esport à Toulouse » :
- * héros split, prochains événements, logos des associations,
+ * héros split, actualités, prochains événements, logos des associations,
  * bandeau de chiffres clés et appel à l'adhésion.
  */
 import { computed, onMounted } from 'vue';
 
 import AssociationLink from '@/components/AssociationLink.vue';
+import HomeNews from '@/components/HomeNews.vue';
 import EventCard from '@/components/EventCard.vue';
 import RichText from '@/components/ui/RichText.vue';
 import { useAppStore } from '@/stores/app';
@@ -92,6 +93,9 @@ onMounted(async () => {
     </section>
 
     <div>
+      <!-- ======================= ACTUALITÉS ======================= -->
+      <HomeNews />
+
       <!-- ======================= PROCHAINS ÉVÉNEMENTS ======================= -->
       <section class="max-w-5xl mx-auto px-4 py-14" aria-labelledby="home-events">
         <h2 id="home-events" v-reveal class="section-title">{{ eventsTitle.start }}<span v-if="eventsTitle.red">{{ eventsTitle.red }}</span></h2>

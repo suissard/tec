@@ -22,7 +22,7 @@ ligne au prochain déploiement (push sur `main` → workflow *Deploy*). En local
 | `layout` | Bandeau des chiffres clés, appel à l'adhésion, pied de page, bannière cookies |
 | `ui` | Textes des composants : boutons, statuts, notifications, libellés d'accessibilité |
 | `forms` | Formulaires : champs, aides, listes d'options, messages d'erreur (`forms.validation`) |
-| `pages.<page>` | Textes de chaque page : `home`, `about`, `events`, `news`, `associations`, `contact`, `legal`, `volunteer`, `adhesion`, `notFound` |
+| `pages.<page>` | Textes de chaque page : `home`, `about`, `events`, `associations`, `contact`, `legal`, `volunteer`, `adhesion`, `notFound` |
 
 Chaque page possède un bloc `meta` : `title` (titre de l'onglet, suivi de
 `| TEC`) et `description` (résumé affiché par les moteurs de recherche).
@@ -96,3 +96,12 @@ plural(3, ui.associations.resultsCount); // '3 résultats'
 ```
 
 Une nouvelle clé se déclare dans `content.json` **et** dans `contentSchema.ts`.
+
+## Ajouter une actualité
+
+1. Déposer l'image dans `public/media/actualites/` (format 16:9, 1200 × 675, `.webp`).
+2. Ajouter un bloc dans `src/data/news.json` : `id`, `title`, `date`, `image`,
+   `imageAlt`, `excerpt` (200 caractères maximum) et `content` (un texte par paragraphe).
+
+L'accueil met en avant la plus récente et place les deux précédentes dans la
+petite colonne. Les plus anciennes restent dans le fichier sans être affichées.

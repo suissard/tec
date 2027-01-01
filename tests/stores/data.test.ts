@@ -41,10 +41,11 @@ const mockNews: NewsItem[] = [
   {
     id: 'news-test',
     title: 'News Test',
-    date: '2024-01-01',
-    category: 'news',
+    date: '2024-01-15',
+    image: '/media/test.webp',
+    imageAlt: 'Test',
     excerpt: 'Excerpt',
-    author: 'Author',
+    content: ['Content'],
   },
 ];
 

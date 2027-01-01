@@ -73,21 +73,20 @@ export interface EventItem {
   associationId?: string;
 }
 
-/** Article actualité */
+/** Actualité de l'association (espace actualités de l'accueil) */
 export interface NewsItem {
   id: string;
   title: string;
-  /** Date ISO au format AAAA-MM-JJ */
+  /** Date ISO au format AAAA-MM-JJ : la plus récente est mise en avant */
   date: string;
-  category: string;
+  /** Image au format 16:9 (`/media/actualites/…`) */
+  image: string;
+  /** Ce que montre l'image, pour les personnes qui ne la voient pas */
+  imageAlt: string;
+  /** Résumé en une ou deux phrases, affiché sur l'accueil */
   excerpt: string;
-  content?: string;
-  author: string;
-  image?: string;
-  /** Met l'article en avant (grande carte d'accueil) */
-  featured?: boolean;
-  /** Temps de lecture estimé (minutes) */
-  readTime?: number;
+  /** Article complet, un élément par paragraphe (liens `[texte](/page/)` acceptés) */
+  content: string[];
 }
 
 /** Réseaux sociaux */

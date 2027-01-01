@@ -5,13 +5,14 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import vue from '@vitejs/plugin-vue';
 
-import { validateContent } from './src/utils/contentSchema';
+import { validateContent, validateNews } from './src/utils/contentSchema';
 
 const PROJECT_ROOT = fileURLToPath(new URL('.', import.meta.url));
 /** Fichiers de données éditables (textes + associations, événements, actualités). */
 const DATA_DIR = join(PROJECT_ROOT, 'src', 'data');
 const DIST_DATA_DIR = join(PROJECT_ROOT, 'dist', 'data');
 const CONTENT_FILE = join(DATA_DIR, 'content.json');
+const NEWS_FILE = join(DATA_DIR, 'news.json');
 
 /**
  * JSON de `src/data` importés dans le bundle (et non lus via `fetch`) :
@@ -125,11 +126,18 @@ function tecContentValidation(): Plugin {
     } catch (error) {
       return [`JSON invalide : ${error instanceof Error ? error.message : String(error)}`];
     }
-    return validateContent(parsed);
+    const news = JSON.parse(readFileSync(NEWS_FILE, 'utf8')) as { image?: string }[];
+    return [
+      ...validateContent(parsed),
+      ...validateNews(news).map((line) => `news.json › ${line}`),
+      ...news
+        .filter(({ image }) => image && !existsSync(join(PROJECT_ROOT, 'public', image)))
+        .map(({ image }) => `news.json › image introuvable : public${image}`),
+    ];
   }
 
   function report(errors: string[]): string {
-    return `[content] src/data/content.json contient ${errors.length} erreur(s) :\n  - ${errors.join('\n  - ')}`;
+    return `[content] src/data : ${errors.length} erreur(s) :\n  - ${errors.join('\n  - ')}`;
   }
 
   return {

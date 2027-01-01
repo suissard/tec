@@ -7,6 +7,7 @@ import { renderToString } from 'vue/server-renderer';
 import { createTecApp } from './createTecApp';
 import router from './router';
 import { useDataStore } from './stores/data';
+import type { NewsItem } from './types';
 import type { SeoData } from './utils/pageSeo';
 import { pageSeo, renderHead, scriptJson } from './utils/pageSeo';
 
@@ -35,11 +36,19 @@ export function listPaths({ associations, events }: SeoData): string[] {
   ];
 }
 
-export async function render(path: string, data: SeoData): Promise<RenderedPage> {
+/** Données des pages générées. */
+export interface RenderData extends SeoData {
+  news: readonly NewsItem[];
+}
+
+export async function render(path: string, data: RenderData): Promise<RenderedPage> {
   const { app, pinia } = createTecApp(true);
   const store = useDataStore(pinia);
   store.associations = [...data.associations];
   store.events = [...data.events];
+  store.news = [...data.news];
+  // Seules les actualités affichées sur l'accueil partent dans la page.
+  store.news = store.getLatestNews(3);
 
   await router.push(path);
   await router.isReady();

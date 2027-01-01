@@ -215,28 +215,8 @@
       "pagination": "Pagination des événements"
     },
     "news": {
-      "imageAlt": "Illustration : {title}",
-      "read": "Lire l’actualité : {title}",
-      "author": "Auteur :",
-      "readTime": "{minutes} min de lecture",
       "readMore": "Lire la suite",
-      "readMoreArrow": "Lire la suite →",
-      "readMoreOf": "Lire la suite de : {title}",
-      "contentLabel": "Contenu de l’article",
-      "shareLabel": "Partager cet article",
-      "share": "Partager",
-      "shareX": "𝕏 Twitter",
-      "shareFacebook": "Facebook",
-      "shareLinkedin": "LinkedIn",
-      "shareOn": "Partager « {title} » sur {network} (nouvel onglet)",
-      "copyLink": "Copier le lien",
-      "copyLinkOf": "Copier le lien de l’article « {title} »",
-      "linkCopied": "Lien copié dans le presse-papier !",
-      "copyFailed": "Impossible de copier le lien (presse-papier indisponible).",
-      "allTitle": "Toutes les actualités",
-      "pagination": "Pagination des actualités",
-      "sidebarLabel": "Filtres et archives",
-      "filterByCategory": "Filtrer par catégorie"
+      "readMoreOf": "Lire la suite : {title}"
     }
   },
 
@@ -424,6 +404,12 @@
         "subtitle": "Le réseau des associations\net événements gaming en Occitanie",
         "primaryButton": { "label": "Voir les événements", "route": "Events" },
         "secondaryButton": { "label": "Rejoindre le T.E.C", "route": "Adhesion" }
+      },
+      "news": {
+        "title": "Actualités de l’association",
+        "highlight": "l’association",
+        "leadLabel": "À la une",
+        "previousLabel": "Précédemment"
       },
       "events": {
         "title": "Prochains événements",
@@ -662,38 +648,6 @@
       }
     },
 
-    "news": {
-      "meta": {
-        "title": "Actualités",
-        "description": "Les dernières actualités de Toulouse Esport Connect et de ses associations membres."
-      },
-      "hero": {
-        "title": "Actualités",
-        "subtitle": "Les dernières nouvelles de Toulouse Esport Connect et de ses associations membres."
-      },
-      "empty": {
-        "title": "Aucune actualité trouvée",
-        "text": "Aucun article ne correspond à vos filtres. Essayez une autre catégorie ou un autre auteur.",
-        "reset": "Réinitialiser les filtres"
-      },
-      "sidebar": {
-        "categoriesTitle": "Catégories",
-        "authorsTitle": "Auteurs",
-        "authorLabel": "Auteur",
-        "allAuthors": "Tous les auteurs",
-        "archivesTitle": "Archives",
-        "archivesEmpty": "Aucune archive disponible."
-      },
-      "newsletter": {
-        "title": "Newsletter",
-        "text": "Une fois par mois, l'essentiel du réseau dans votre boîte mail.",
-        "emailLabel": "Adresse email",
-        "emailPlaceholder": "vous@exemple.fr",
-        "button": "Je m'inscris",
-        "success": "Inscription enregistrée — à bientôt dans votre boîte mail !",
-        "invalidEmail": "Merci de saisir une adresse email valide."
-      }
-    },
 
     "associations": {
       "meta": {

@@ -29,6 +29,7 @@ const LEGACY_REDIRECT =
 const data = {
   associations: readData('associations.json'),
   events: readData('evenements.json'),
+  news: readData('news.json'),
 };
 const { listPaths, render, SITE_URL } = await import(
   pathToFileURL(join(ROOT, 'node_modules', '.tec-ssr', 'entry-server.mjs')).href
