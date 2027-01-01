@@ -50,6 +50,7 @@ const yapla = pages.adhesion.yapla;
       <div class="relative mt-10 border-t border-black/15 pt-6 text-center text-sm text-[#1d1d1d]">
         <a
           :href="yapla.joinUrl"
+          data-stat="clic/adhesion/adherer"
           target="_blank"
           rel="noopener noreferrer"
           class="btn-red mb-6 px-10! py-4! text-xl! md:px-16! md:py-5! md:text-2xl!"
@@ -62,6 +63,7 @@ const yapla = pages.adhesion.yapla;
           {{ yapla.memberQuestion }}
           <a
             :href="yapla.memberUrl"
+            data-stat="clic/adhesion/espace-membre"
             target="_blank"
             rel="noopener noreferrer"
             class="font-bold underline underline-offset-4 hover:text-brand-red"

@@ -1,5 +1,6 @@
 {
   "site": {
+    "statsCode": "",
     "locale": "fr-FR",
     "name": "Toulouse Esport Connect",
     "homeDocumentTitle": "Esport à Toulouse : le réseau des associations | Toulouse Esport Connect",
@@ -105,9 +106,9 @@
       "technicalTitle": "Cookies techniques",
       "technicalText": "Mémorisation de vos préférences de navigation (obligatoire).",
       "required": "Requis",
-      "analyticsTitle": "Mesure d'audience (PostHog)",
-      "analyticsText": "Statistiques anonymes pour améliorer le site. Aucune revente de données.",
-      "details": "Consultez le détail dans nos [mentions légales](/mentions-legales#cookies).",
+      "analyticsTitle": "Mesure d'audience (GoatCounter)",
+      "analyticsText": "Pages vues et clics sur les liens vers les associations, sans cookie ni profil. Aucune revente de données.",
+      "details": "Consultez le détail dans notre [politique de confidentialité](/confidentialite/#cookies).",
       "acceptAll": "Tout accepter",
       "declineAll": "Tout refuser",
       "save": "Enregistrer",
@@ -793,7 +794,7 @@
             },
             {
               "title": "Nos prestataires",
-              "text": "Google (formulaires de contact et de bénévolat, messagerie et tableau de suivi), Yapla (adhésions et paiements), GitHub (hébergement du site) et PostHog (mesure d’audience, seulement si vous l’acceptez). Certains peuvent traiter des données en dehors de l’Union européenne, dans le cadre des garanties prévues par le RGPD. Consultez les [règles de confidentialité de Google](https://policies.google.com/privacy?hl=fr)."
+              "text": "Google (formulaires de contact et de bénévolat, messagerie et tableau de suivi), Yapla (adhésions et paiements), GitHub (hébergement du site) et GoatCounter (mesure d’audience, seulement si vous l’acceptez). Certains peuvent traiter des données en dehors de l’Union européenne, dans le cadre des garanties prévues par le RGPD. Consultez les [règles de confidentialité de Google](https://policies.google.com/privacy?hl=fr)."
             },
             {
               "title": "Vos droits",
@@ -834,12 +835,11 @@
         "caption": "Cookies déposés par le site TEC",
         "columns": { "name": "Nom", "purpose": "Finalité", "duration": "Durée", "type": "Type" },
         "rows": [
-          { "name": "posthog", "purpose": "Mesure d’audience anonymisée (statistiques de navigation)", "duration": "13 mois", "type": "Tiers" },
           { "name": "tec_cookie_consent", "purpose": "Mémorisation de votre choix de consentement", "duration": "1 an", "type": "Nécessaire" },
           { "name": "tec_volunteer_draft", "purpose": "Brouillon du formulaire de candidature bénévole", "duration": "Jusqu’à l’envoi", "type": "Fonctionnel" }
         ],
         "manageButton": "Gérer mes préférences",
-        "note": "Les cookies nécessaires ne peuvent pas être désactivés."
+        "note": "Les cookies nécessaires ne peuvent pas être désactivés. Si vous l’acceptez, GoatCounter compte les pages vues et les clics sur les liens sortants (réseaux sociaux, sites des associations, partenaires), sans déposer de cookie."
       }
     },
 

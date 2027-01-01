@@ -3,6 +3,7 @@ import { computed, type ComputedRef, type Ref } from 'vue';
 import { useLocalStorage } from '@/composables/useLocalStorage';
 import { COOKIE_CONSENT_STORAGE_KEY } from '@/utils/constants';
 import type { CookieConsentStatus } from '@/types';
+import { startStats, stopStats } from '@/utils/stats';
 
 /** Contrôleur retourné par {@link useCookieConsent}. */
 export interface CookieConsentController {
@@ -10,18 +11,15 @@ export interface CookieConsentController {
   status: Ref<CookieConsentStatus>;
   /** Vrai tant que la bannière doit être affichée */
   needsConsent: ComputedRef<boolean>;
-  /** Vrai si l'utilisateur a accepté (autorise PostHog, etc.) */
+  /** Vrai si l'utilisateur a accepté (autorise les statistiques) */
   hasAccepted: ComputedRef<boolean>;
-  /** Accepte, persiste le consentement et injecte PostHog */
+  /** Accepte, persiste le consentement et démarre les statistiques */
   accept: () => void;
-  /** Refuse et persiste le consentement */
+  /** Refuse, persiste le choix et arrête les statistiques */
   decline: () => void;
-  /** Lit le consentement stocké et injecte PostHog si déjà accordé */
+  /** Lit le consentement stocké et démarre les statistiques si déjà accordé */
   init: () => void;
 }
-
-const POSTHOG_SCRIPT_ID = 'posthog-script';
-const DEFAULT_POSTHOG_HOST = 'https://eu.i.posthog.com';
 
 /**
  * État partagé (singleton) du consentement cookies.
@@ -34,54 +32,31 @@ const { value: status } = useLocalStorage<CookieConsentStatus>(
 const needsConsent = computed(() => status.value === 'pending');
 const hasAccepted = computed(() => status.value === 'granted');
 
-/** Vrai si le script PostHog est déjà présent dans la page. */
-function isPosthogInjected(): boolean {
-  return document.getElementById(POSTHOG_SCRIPT_ID) !== null;
-}
-
-/**
- * Injecte le SDK PostHog dans <head> (uniquement après consentement).
- * Sans `VITE_POSTHOG_KEY`, l'injection est un no-op.
- */
-function injectPosthog(): void {
-  if (typeof document === 'undefined') return;
-  const key = import.meta.env.VITE_POSTHOG_KEY;
-  if (!key || isPosthogInjected()) return;
-
-  const host = import.meta.env.VITE_POSTHOG_HOST ?? DEFAULT_POSTHOG_HOST;
-  const script = document.createElement('script');
-  script.id = POSTHOG_SCRIPT_ID;
-  script.async = true;
-  script.src = `${host.replace(/\/$/, '')}/static/array.js`;
-  script.setAttribute('data-api-key', key);
-  script.setAttribute('data-host', host);
-  document.head.appendChild(script);
-}
-
 /**
  * Gère le consentement cookies (bannière RGPD + persistance localStorage).
- * Les trackers tiers ne sont chargés que si le consentement est `granted`.
+ * Les statistiques ne sont chargées que si le consentement est `granted`.
  *
  * Usage : `cookieConsent.init()` au montage de l'app (App.vue).
  *
  * @returns `{ status, needsConsent, hasAccepted, accept, decline, init }`
  * @example
  * const { init, needsConsent } = useCookieConsent();
- * onMounted(init); // injecte PostHog si déjà accordé
+ * onMounted(init); // démarre les statistiques si déjà accordé
  */
 export function useCookieConsent(): CookieConsentController {
   function accept(): void {
     status.value = 'granted';
-    injectPosthog();
+    startStats();
   }
 
   function decline(): void {
     status.value = 'denied';
+    stopStats();
   }
 
   function init(): void {
     if (typeof document === 'undefined') return;
-    if (status.value === 'granted') injectPosthog();
+    if (status.value === 'granted') startStats();
   }
 
   return { status, needsConsent, hasAccepted, accept, decline, init };

@@ -57,8 +57,6 @@ Toutes facultatives, préfixées `VITE_`, définies dans `.env` / `.env.local`
 |---|---|---|
 | `VITE_BASE_PATH` | `/` | `base` Vite (préfixe de toutes les URL d'assets). GitHub Pages « project site » : `/tec/` |
 | `VITE_HASH_ROUTER` | *(auto)* | `'true'` → `createWebHashHistory` (`/#/…`) ; `'false'` → History API. Par défaut : hash dès que `VITE_BASE_PATH !== '/'` (Pages n'a pas de rewrite SPA) |
-| `VITE_POSTHOG_KEY` | *(absente → aucun tracker)* | Clé PostHog. Le SDK n'est injecté que si le consentement est `granted` |
-| `VITE_POSTHOG_HOST` | `https://eu.i.posthog.com` | Hébergeur du SDK PostHog |
 
 Typage TypeScript : [`src/vite-env.d.ts`](../src/vite-env.d.ts).
 
@@ -66,8 +64,6 @@ Typage TypeScript : [`src/vite-env.d.ts`](../src/vite-env.d.ts).
 # .env (exemple)
 VITE_BASE_PATH=/tec/
 VITE_HASH_ROUTER=true
-VITE_POSTHOG_KEY=phc_xxxxxxxxxxxx
-VITE_POSTHOG_HOST=https://eu.i.posthog.com
 ```
 
 Variables à définir **dans les secrets du CI** (Settings → Secrets → Actions) et
@@ -95,7 +91,7 @@ location / {
   add_header Cache-Control "no-cache";       # index.html toujours fraîche
 }
 # Sécurité (compatible CSP : aucun script inline exécuté)
-add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' https://eu.i.posthog.com; connect-src 'self' https://eu.i.posthog.com;" always;
+add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' https://gc.zgo.at; connect-src 'self' https://*.goatcounter.com;" always;
 ```
 
 ### Netlify (`netlify.toml`)
@@ -279,7 +275,7 @@ Prérequis CI : `npx playwright install --with-deps chromium`.
 - [ ] `npm run build` sans erreur, `dist/data/` présent
 - [ ] `npm run preview` : parcours principal vérifié (desktop + mobile)
 - [ ] Rewrite SPA configuré **ou** `VITE_HASH_ROUTER=true`
-- [ ] Variables d'env définies sur l'hébergeur (PostHog si suivi d'audience)
-- [ ] HTTPS actif (requis pour `localStorage` en contexte sûr et PostHog)
+- [ ] `site.statsCode` renseigné dans `content.json` si suivi d'audience
+- [ ] HTTPS actif (requis pour `localStorage` en contexte sûr)
 - [ ] `sitemap.xml` / `robots.txt` mis à jour si les routes changent
 - [ ] Tag git de version + [`CHANGELOG.md`](../CHANGELOG.md) mis à jour

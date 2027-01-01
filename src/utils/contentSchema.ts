@@ -564,6 +564,8 @@ export const contentSchema = z.strictObject({
     name: text,
     /** Titre de l'onglet avant le chargement de l'application */
     homeDocumentTitle: text,
+    /** Code du compte GoatCounter (`<code>.goatcounter.com`) ; vide = aucune statistique */
+    statsCode: z.string().regex(/^[a-z0-9-]*$/, 'Code GoatCounter seul, sans adresse'),
     defaultDescription: text,
     socials: z.array(
       z.strictObject({

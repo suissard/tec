@@ -98,16 +98,12 @@ préfixées `VITE_` (définies dans `.env` — ignoré par git — ou `.env.loca
 |---|---|---|
 | `VITE_BASE_PATH` | `/` | Préfixe public du site (`base` Vite). Sur GitHub Pages « project site » : `/tec/` (sinon les assets sont cherchés à la racine de `github.io` → page blanche) |
 | `VITE_HASH_ROUTER` | *(auto)* | `'true'`/`'false'` force le mode. Par défaut : hash history (`/#/contact`) dès que `VITE_BASE_PATH !== '/'`, History API sinon |
-| `VITE_POSTHOG_KEY` | *(absente)* | Clé API PostHog. Sans cette clé, aucune injection de tracker (no-op) |
-| `VITE_POSTHOG_HOST` | `https://eu.i.posthog.com` | Hébergeur du SDK PostHog (injecté **uniquement** après consentement) |
 
 Exemple `.env` :
 
 ```bash
 # Déploiement GitHub Pages « project site »
 VITE_BASE_PATH=/tec/
-VITE_POSTHOG_KEY=phc_xxxxxxxxxxxxxxxxxxxxx
-VITE_POSTHOG_HOST=https://eu.i.posthog.com
 ```
 
 Le typage de ces variables vit dans [`src/vite-env.d.ts`](./src/vite-env.d.ts).
