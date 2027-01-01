@@ -23,6 +23,11 @@ export interface Association {
   websiteLabel?: string;
   /** Ville de l'association (optionnelle : filtrage de l'annuaire) */
   city?: string;
+  /**
+   * Lieu ajouté au titre de la fiche pour Google (ex. « à Toulouse »). Absent
+   * tant que la ville n'est pas confirmée.
+   */
+  titlePlace?: string;
   /** Lien Discord public (optionnel) */
   discord?: string;
   /** Autres réseaux sociaux, affichés dans l'ordre (Discord a son propre champ) */

@@ -26,7 +26,8 @@ const association: Association = {
 };
 const data = { associations: [association], events: [event] };
 const seoOf = (path: string, source = data) => pageSeo(router.resolve(path), source);
-const eventLd = (item: EventItem) => seoOf('/evenements/tournoi/', { ...data, events: [item] }).jsonLd[0];
+const eventLd = (item: EventItem) =>
+  seoOf('/evenements/tournoi/', { ...data, events: [item] }).jsonLd[0];
 
 describe('pageSeo', () => {
   afterEach(() => {
@@ -37,7 +38,10 @@ describe('pageSeo', () => {
     const associations = rawAssociations as Association[];
     const events = rawEvents as EventItem[];
     const paths = [
-      ...router.getRoutes().map(({ path }) => path).filter((path) => !path.includes(':')),
+      ...router
+        .getRoutes()
+        .map(({ path }) => path)
+        .filter((path) => !path.includes(':')),
       ...associations.map(({ id }) => `/associations/${id}/`),
       ...events.map(({ id }) => `/evenements/${id}/`),
     ];
@@ -61,6 +65,24 @@ describe('pageSeo', () => {
       location: { name: 'La Salle', address: { streetAddress: '1 rue du Test' } },
       organizer: { url: `${SITE_URL}/associations/club-test/` },
       eventStatus: 'https://schema.org/EventScheduled',
+    });
+  });
+
+  it('ajoute le lieu au titre d’une association seulement s’il est confirmé', () => {
+    expect(seoOf('/associations/club-test/').title).toMatch(/^Club Test, association esport \|/);
+    const located = { ...data, associations: [{ ...association, titlePlace: 'à Toulouse' }] };
+    expect(seoOf('/associations/club-test/', located).title).toMatch(
+      /^Club Test, association esport à Toulouse \|/
+    );
+  });
+
+  it('garde une page complète et référencée pour un événement passé', () => {
+    const past = { ...event, date: '2020-01-05' };
+    const seo = seoOf('/evenements/tournoi/', { ...data, events: [past] });
+    expect(seo.noindex).toBe(false);
+    expect(seo.jsonLd[0]).toMatchObject({
+      '@type': 'Event',
+      startDate: '2020-01-05T19:00:00+01:00',
     });
   });
 

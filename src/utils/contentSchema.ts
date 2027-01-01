@@ -386,7 +386,7 @@ const uiTexts = z.strictObject({
   legal: z.strictObject({ summaryNav: text }),
   /** Titres et descriptions des fiches pour Google */
   seo: z.strictObject({
-    associationTitle: template('name'),
+    associationTitle: template('name', 'place'),
     associationDescription: template('name', 'description'),
     eventTitle: template('title', 'date'),
     eventDescription: template('title', 'date', 'description'),

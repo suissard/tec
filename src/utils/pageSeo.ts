@@ -166,7 +166,12 @@ export function pageSeo(route: SeoRoute, data: SeoData): PageSeo {
     if (association) {
       return {
         ...base,
-        title: fullTitle(format(ui.seo.associationTitle, { name: association.name })),
+        title: fullTitle(
+          format(ui.seo.associationTitle, {
+            name: association.name,
+            place: association.titlePlace ? ` ${association.titlePlace}` : '',
+          })
+        ),
         description: truncate(
           format(ui.seo.associationDescription, {
             name: association.name,
@@ -255,9 +260,7 @@ export function metaTags(seo: PageSeo): ['name' | 'property', string, string][] 
 
 /** Bloc JSON-LD complet, ou `null` si la page n'en a pas. */
 export function jsonLdGraph(seo: PageSeo): JsonLd | null {
-  return seo.jsonLd.length > 0
-    ? { '@context': 'https://schema.org', '@graph': seo.jsonLd }
-    : null;
+  return seo.jsonLd.length > 0 ? { '@context': 'https://schema.org', '@graph': seo.jsonLd } : null;
 }
 
 const escapeHtml = (value: string): string =>

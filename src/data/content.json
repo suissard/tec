@@ -151,7 +151,7 @@
     "home": { "discoverAssociation": "Découvrir {name}" },
     "legal": { "summaryNav": "Sommaire des mentions légales" },
     "seo": {
-      "associationTitle": "{name}, association esport",
+      "associationTitle": "{name}, association esport{place}",
       "associationDescription": "{name} : {description}",
       "eventTitle": "{title}, {date}",
       "eventDescription": "{title}, le {date} à Toulouse. {description}"
@@ -701,7 +701,7 @@
         "description": "Annuaire des associations esport de Toulouse et d’Occitanie : clubs, jeux de combat, LAN et tournois. Trouvez la vôtre et contactez-la directement."
       },
       "hero": {
-        "title": "Associations",
+        "title": "Les associations esport de Toulouse et d’Occitanie",
         "subtitle": "Retrouvez toutes les associations affiliées au collectif Toulouse Esport Connect : esport, versus fighting et rétrogaming."
       },
       "filters": {
