@@ -34,7 +34,7 @@ function openNews(news: NewsItem): void {
       {{ title.start }}<span>{{ title.red }}</span>
     </h2>
 
-    <div class="news-box" :class="{ 'news-box--split': previous.length }">
+    <div class="news-box" :class="previous.length ? 'news-box--split' : 'news-box--single'">
       <!-- À la une -->
       <article class="news-lead">
         <div class="relative">
@@ -175,6 +175,14 @@ function openNews(news: NewsItem): void {
   }
 }
 @media (min-width: 1024px) {
+  /* Un seul article : image à gauche, texte à droite */
+  .news-box--single .news-lead {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+  }
+  .news-box--single .news-lead__body {
+    justify-content: center;
+  }
   .news-box--split {
     grid-template-columns: 1fr 19rem;
   }
