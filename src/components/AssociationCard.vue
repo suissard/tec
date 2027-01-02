@@ -37,7 +37,16 @@ function onLogoError(event: Event): void {
 </script>
 
 <template>
-  <article class="tec-card p-6 flex flex-col h-full text-left">
+  <article
+    class="tec-card p-6 flex flex-col h-full text-left"
+    :class="association.member && 'border-t-4 border-brand-red bg-white/85!'"
+  >
+    <p
+      v-if="association.member"
+      class="mb-4 self-start rounded-sm bg-brand-red px-2 py-0.5 font-rajdhani text-xs font-bold uppercase tracking-wider text-white"
+    >
+      {{ ui.associations.memberBadge }}
+    </p>
     <div class="flex items-start gap-4">
       <img
         :src="publicUrl(association.logo)"

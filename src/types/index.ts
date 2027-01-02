@@ -3,7 +3,7 @@
  * Alignés sur les JSON locaux du site vanilla (src/data/*.json).
  */
 
-/** Association membre du réseau */
+/** Association de l'annuaire (membre de TEC ou non, cf. `member`) */
 export interface Association {
   id: string;
   name: string;
@@ -21,8 +21,15 @@ export interface Association {
   website?: string;
   /** Texte du lien vers le site (défaut : « Site web ») */
   websiteLabel?: string;
+  /** Membre officiel de TEC : affichée en premier, avec un repère */
+  member?: boolean;
   /** Ville de l'association (optionnelle : filtrage de l'annuaire) */
   city?: string;
+  /**
+   * Lieu ajouté au titre de la fiche pour Google (ex. « à Toulouse »). Absent
+   * tant que la ville n'est pas confirmée.
+   */
+  titlePlace?: string;
   /** Lien Discord public (optionnel) */
   discord?: string;
   /** Autres réseaux sociaux, affichés dans l'ordre (Discord a son propre champ) */

@@ -65,7 +65,7 @@ export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
    Endpoints spécifiques (données JSON locales du site vanilla)
    ========================================================================== */
 
-/** Charge la liste des associations membres */
+/** Charge les associations de l'annuaire */
 export function fetchAssociations(): Promise<Association[]> {
   return apiGet<Association[]>('/data/associations.json');
 }

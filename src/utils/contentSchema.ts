@@ -210,6 +210,8 @@ const associationsPage = z.strictObject({
     citiesTitle: text,
     reset: text,
   }),
+  /** Titres des deux groupes : membres de TEC, puis les autres */
+  groups: z.strictObject({ members: text, others: text }),
   empty: z.strictObject({ title: text, text, textWithFilters: text, reset: text }),
 });
 
@@ -386,7 +388,7 @@ const uiTexts = z.strictObject({
   legal: z.strictObject({ summaryNav: text }),
   /** Titres et descriptions des fiches pour Google */
   seo: z.strictObject({
-    associationTitle: template('name'),
+    associationTitle: template('name', 'place'),
     associationDescription: template('name', 'description'),
     eventTitle: template('title', 'date'),
     eventDescription: template('title', 'date', 'description'),
@@ -411,7 +413,8 @@ const uiTexts = z.strictObject({
     filterByGame: text,
     filterByCity: text,
     resultsCount: pluralText,
-    resultsTitle: text,
+    /** Repère posé sur les associations membres (carte et fiche) */
+    memberBadge: text,
     pagination: text,
   }),
   events: z.strictObject({

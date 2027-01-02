@@ -1,8 +1,10 @@
 [
   {
     "id": "osv-esport",
+    "member": true,
     "name": "OSV Esport",
     "category": "esport",
+    "titlePlace": "à Blagnac",
     "description": "Premier club esport toulousain créé en 2015. Trois axes : performance esport, encadrement des jeunes et accompagnement des entreprises.",
     "email": "contact@esport.oserv.fr",
     "logo": "/media/oserv-transparent.png",
@@ -22,8 +24,10 @@
   },
   {
     "id": "voxel",
+    "member": true,
     "name": "Voxel",
     "category": "événementiel",
+    "titlePlace": "à Toulouse",
     "description": "Association toulousaine dédiée aux événements ludiques, à l'organisation de LAN parties et aux rendez-vous récréatifs autour de l'esport.",
     "logo": "/media/voxel-transparent.webp",
     "games": "LAN Party, Multi-jeux, Rétrogaming",
@@ -37,6 +41,7 @@
   },
   {
     "id": "dragons-esport",
+    "member": true,
     "name": "Dragons Esport",
     "category": "esport",
     "description": "Club comptant plusieurs équipes Overwatch de niveaux différents. Organisateur d'événements en ligne et physiques (« LAN Dragon »).",
@@ -71,15 +76,19 @@
   },
   {
     "id": "save-esport",
+    "member": true,
     "name": "Save Esport",
     "category": "événementiel",
+    "titlePlace": "de l’ouest toulousain",
     "description": "Association de l'ouest toulousain, qui tire son nom de la rivière Save. Événements esport amateurs pour créer du lien entre les jeunes, location et mise à disposition de matériel.",
     "logo": "/media/save-esport.webp"
   },
   {
     "id": "hope-guardians",
+    "member": true,
     "name": "Hope Guardians",
     "category": "esport",
+    "titlePlace": "près de Toulouse",
     "description": "Association créée en 2019 à Sainte-Foy-d'Aigrefeuille, près de Toulouse. Elle monte et encadre des équipes, et fait progresser ses joueurs quel que soit leur niveau.",
     "logo": "/media/hope-guardians.webp",
     "games": "Overwatch, Rocket League, League of Legends"
@@ -104,6 +113,7 @@
     "id": "toulouse-versus-fighters",
     "name": "Toulouse Versus Fighters",
     "category": "jeux de combat",
+    "titlePlace": "à Toulouse",
     "description": "Association de référence dédiée à la communauté des jeux de combat à Toulouse. Sessions hebdomadaires, ranking et tournois.",
     "email": "toulouse.vs.fighters@gmail.com",
     "logo": "/media/tvsf-noir.webp",
@@ -124,6 +134,7 @@
     "id": "toulouse-last-stock",
     "name": "Toulouse Last Stock",
     "category": "esport",
+    "titlePlace": "à Toulouse",
     "description": "Association toulousaine consacrée à Super Smash Bros. Elle organise des tournois ouverts à tous et accompagne des joueurs locaux.",
     "email": "tls.laststock@laposte.net",
     "logo": "/media/toulouse-last-stock.webp",

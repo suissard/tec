@@ -2,7 +2,7 @@
 /**
  * Page Associations — annuaire filtrable du réseau :
  * recherche textuelle, filtres jeux / villes (sélection multiple),
- * pagination (12 par page) et lien vers la fiche.
+ * membres de TEC en premier, pagination (12 par page) et lien vers la fiche.
  * Les filtres actifs sont synchronisés avec l'URL (débouncés).
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -96,9 +96,9 @@ const cityOptions = computed<CategoryOption[]>(() =>
   }))
 );
 
-/** Liste filtrée : recherche textuelle puis filtres jeux / villes. */
-const filtered = computed<Association[]>(() =>
-  dataStore.searchAssociations(query.value).filter((association) => {
+/** Liste filtrée (recherche, jeux, villes), membres de TEC en premier. */
+const filtered = computed<Association[]>(() => {
+  const matches = dataStore.searchAssociations(query.value).filter((association) => {
     const games = parseGames(association.games);
     const matchesGame =
       selectedGames.value.length === 0 || selectedGames.value.some((game) => games.includes(game));
@@ -108,8 +108,12 @@ const filtered = computed<Association[]>(() =>
         association.city.trim() !== '' &&
         selectedCities.value.includes(association.city));
     return matchesGame && matchesCity;
-  })
-);
+  });
+  return [
+    ...matches.filter(({ member }) => member),
+    ...matches.filter(({ member }) => !member),
+  ];
+});
 
 const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / PAGE_SIZE)));
 
@@ -118,6 +122,14 @@ const paginated = computed<Association[]>(() => {
   const start = (page.value - 1) * PAGE_SIZE;
   return filtered.value.slice(start, start + PAGE_SIZE);
 });
+
+/** Page courante en deux groupes ; un groupe vide n'est pas affiché. */
+const groups = computed(() =>
+  [
+    { id: 'members', title: texts.groups.members, items: paginated.value.filter((a) => a.member) },
+    { id: 'others', title: texts.groups.others, items: paginated.value.filter((a) => !a.member) },
+  ].filter(({ items }) => items.length > 0)
+);
 
 const hasActiveFilters = computed(
   () => query.value !== '' || selectedGames.value.length > 0 || selectedCities.value.length > 0
@@ -254,7 +266,6 @@ onMounted(async () => {
 
       <!-- Grille des associations -->
       <div class="lg:col-span-8 xl:col-span-9">
-        <h2 class="sr-only">{{ ui.associations.resultsTitle }}</h2>
         <!-- État vide : aucun résultat -->
         <div v-if="filtered.length === 0" class="glass-card rounded-2xl p-10 text-center">
           <div
@@ -279,14 +290,27 @@ onMounted(async () => {
         </div>
 
         <template v-else>
-          <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            <AssociationCard
-              v-for="(association, index) in paginated"
-              :key="association.id"
-              v-reveal="index"
-              :association="association"
-            />
-          </div>
+          <section
+            v-for="group in groups"
+            :key="group.id"
+            :aria-labelledby="`associations-${group.id}`"
+            class="mb-12"
+          >
+            <h2
+              :id="`associations-${group.id}`"
+              class="mb-5 font-bebas text-2xl md:text-3xl text-white"
+            >
+              {{ group.title }}
+            </h2>
+            <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <AssociationCard
+                v-for="(association, index) in group.items"
+                :key="association.id"
+                v-reveal="index"
+                :association="association"
+              />
+            </div>
+          </section>
 
           <div class="mt-8">
             <Pagination
